@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Compare SIM-only deals, updated daily – SnapInsight{% endblock %}
+{% block description %}Compare {{ total }} SIM-only deals by monthly price, data and contract length. Refreshed every night.{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Compare SIM-only deals</h1>
+  <p class="lead">{{ total }} plans tracked and refreshed every night. Pick a shortcut or browse the cheapest below.</p>
+</section>
+<section>
+  <ul class="chips">
+    {% for p in pages %}<li><a href="/deals/{{ p.path }}/">{{ p.title }} <span>{{ p.deals | length }}</span></a></li>{% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>Cheapest right now</h2>
+  {% with deals=deals %}{% include "_deal_table.html" %}{% endwith %}
+</section>
+{% endblock %}
+{% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

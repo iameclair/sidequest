@@ -1,0 +1,15 @@
+<div class="scroll"><table class="deals">
+  <thead><tr><th>Plan</th><th>Network</th><th>Data</th><th>Contract</th><th class="num">Per month</th><th></th></tr></thead>
+  <tbody>
+    {% for d in deals %}
+    <tr>
+      <td>{{ d.name }}</td>
+      <td>{{ d.network }}</td>
+      <td>{{ d.data_label }}</td>
+      <td>{{ d.contract_label }}</td>
+      <td class="num"><strong>{{ d.price | gbp }}</strong>{% if d.upfront %}<br><span class="muted">+{{ d.upfront | gbp }} upfront</span>{% endif %}</td>
+      <td><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>

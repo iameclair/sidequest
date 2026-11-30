@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SnapInsight – UK data snapshots{% endblock %}</title>
+  <meta name="description" content="{% block description %}Fresh UK data, updated automatically: new company leads and SIM-only deal comparisons.{% endblock %}">
+  <link rel="canonical" href="{{ canonical }}">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap nav">
+      <a class="brand" href="/">Snap<span>Insight</span></a>
+      <nav>
+        <a href="/leads/">New company leads</a>
+        <a href="/deals/">SIM-only deals</a>
+        <a href="/about/">About</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap foot">
+    {% block disclosure %}{% endblock %}
+    <p>Updated {{ updated.strftime("%-d %B %Y, %H:%M") }} UTC ·
+      <a href="/about/">About</a> · <a href="/privacy/">Privacy</a> ·
+      <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></p>
+    <p class="muted">Company data from Companies House, reused under the Open Government Licence v3.0.</p>
+  </footer>
+</body>
+</html>

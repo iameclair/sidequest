@@ -1,0 +1,1202 @@
+[
+ {
+  "company_name": "MEADOW FITNESS LTD",
+  "company_number": "16000000",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "93130"
+  ],
+  "registered_office_address": {
+   "address_line_1": "167 Example Street",
+   "locality": "Birmingham",
+   "postal_code": "B15 2TT"
+  }
+ },
+ {
+  "company_name": "KESTREL BUILDERS LTD",
+  "company_number": "16000001",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "41202"
+  ],
+  "registered_office_address": {
+   "address_line_1": "94 Example Street",
+   "locality": "Manchester",
+   "postal_code": "M1 4BT"
+  }
+ },
+ {
+  "company_name": "NORTHGATE BUILDERS LTD",
+  "company_number": "16000002",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "41202"
+  ],
+  "registered_office_address": {
+   "address_line_1": "10 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "FOX DIGITAL LTD",
+  "company_number": "16000003",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62012"
+  ],
+  "registered_office_address": {
+   "address_line_1": "18 Example Street",
+   "locality": "Edinburgh",
+   "postal_code": "EH1 1YZ"
+  }
+ },
+ {
+  "company_name": "FOX STUDIO LTD",
+  "company_number": "16000004",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "74100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "16 Example Street",
+   "locality": "Manchester",
+   "postal_code": "M1 4BT"
+  }
+ },
+ {
+  "company_name": "HARBOUR KITCHENS LTD",
+  "company_number": "16000005",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "148 Example Street",
+   "locality": "Leeds",
+   "postal_code": "LS1 5DL"
+  }
+ },
+ {
+  "company_name": "SILVERLINE ENGINEERING LTD",
+  "company_number": "16000006",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "71129"
+  ],
+  "registered_office_address": {
+   "address_line_1": "12 Example Street",
+   "locality": "Reading",
+   "postal_code": "RG1 2AB"
+  }
+ },
+ {
+  "company_name": "FOX LOGISTICS LTD",
+  "company_number": "16000007",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "49410"
+  ],
+  "registered_office_address": {
+   "address_line_1": "37 Example Street",
+   "locality": "London",
+   "postal_code": "E1 6AN"
+  }
+ },
+ {
+  "company_name": "GRANITE KITCHENS LTD",
+  "company_number": "16000008",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "144 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "NORTHGATE PROPERTY LTD",
+  "company_number": "16000009",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "68209"
+  ],
+  "registered_office_address": {
+   "address_line_1": "96 Example Street",
+   "locality": "Manchester",
+   "postal_code": "M1 4BT"
+  }
+ },
+ {
+  "company_name": "BRIGHT KITCHENS LTD",
+  "company_number": "16000010",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "145 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "NORTHGATE BUILDERS LTD",
+  "company_number": "16000011",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "41202"
+  ],
+  "registered_office_address": {
+   "address_line_1": "128 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "ATLAS ACCOUNTS LTD",
+  "company_number": "16000012",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "69201"
+  ],
+  "registered_office_address": {
+   "address_line_1": "150 Example Street",
+   "locality": "London",
+   "postal_code": "SW1A 1AA"
+  }
+ },
+ {
+  "company_name": "GRANITE MEDIA LTD",
+  "company_number": "16000013",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "59111"
+  ],
+  "registered_office_address": {
+   "address_line_1": "64 Example Street",
+   "locality": "London",
+   "postal_code": "SW1A 1AA"
+  }
+ },
+ {
+  "company_name": "SILVERLINE PROPERTY LTD",
+  "company_number": "16000014",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "68209"
+  ],
+  "registered_office_address": {
+   "address_line_1": "21 Example Street",
+   "locality": "Slough",
+   "postal_code": "SL1 1XY"
+  }
+ },
+ {
+  "company_name": "BEACON CLEANING LTD",
+  "company_number": "16000015",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "81210"
+  ],
+  "registered_office_address": {
+   "address_line_1": "88 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "BRIGHT MEDIA LTD",
+  "company_number": "16000016",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "59111"
+  ],
+  "registered_office_address": {
+   "address_line_1": "31 Example Street",
+   "locality": "London",
+   "postal_code": "E1 6AN"
+  }
+ },
+ {
+  "company_name": "EMBER ACCOUNTS LTD",
+  "company_number": "16000017",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "69201"
+  ],
+  "registered_office_address": {
+   "address_line_1": "39 Example Street",
+   "locality": "Birmingham",
+   "postal_code": "B15 2TT"
+  }
+ },
+ {
+  "company_name": "HARBOUR HOLDINGS LTD",
+  "company_number": "16000018",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "172 Example Street",
+   "locality": "Edinburgh",
+   "postal_code": "EH1 1YZ"
+  }
+ },
+ {
+  "company_name": "EMBER DIGITAL LTD",
+  "company_number": "16000019",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62012"
+  ],
+  "registered_office_address": {
+   "address_line_1": "88 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "BEACON TRADING LTD",
+  "company_number": "16000020",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "47910"
+  ],
+  "registered_office_address": {
+   "address_line_1": "149 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "BRIGHT MEDIA LTD",
+  "company_number": "16000021",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "59111"
+  ],
+  "registered_office_address": {
+   "address_line_1": "70 Example Street",
+   "locality": "Manchester",
+   "postal_code": "M1 4BT"
+  }
+ },
+ {
+  "company_name": "BRIGHT HOLDINGS LTD",
+  "company_number": "16000022",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "16 Example Street",
+   "locality": "Slough",
+   "postal_code": "SL1 1XY"
+  }
+ },
+ {
+  "company_name": "ATLAS CLEANING LTD",
+  "company_number": "16000023",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "81210"
+  ],
+  "registered_office_address": {
+   "address_line_1": "73 Example Street",
+   "locality": "Glasgow",
+   "postal_code": "G1 1XQ"
+  }
+ },
+ {
+  "company_name": "LARK ENGINEERING LTD",
+  "company_number": "16000024",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "71129"
+  ],
+  "registered_office_address": {
+   "address_line_1": "6 Example Street",
+   "locality": "Glasgow",
+   "postal_code": "G1 1XQ"
+  }
+ },
+ {
+  "company_name": "COPPER MEDIA LTD",
+  "company_number": "16000025",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "59111"
+  ],
+  "registered_office_address": {
+   "address_line_1": "157 Example Street",
+   "locality": "London",
+   "postal_code": "SW1A 1AA"
+  }
+ },
+ {
+  "company_name": "HARBOUR KITCHENS LTD",
+  "company_number": "16000026",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "56 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "SILVERLINE CLEANING LTD",
+  "company_number": "16000027",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "81210"
+  ],
+  "registered_office_address": {
+   "address_line_1": "102 Example Street",
+   "locality": "Birmingham",
+   "postal_code": "B15 2TT"
+  }
+ },
+ {
+  "company_name": "BRIGHT ENGINEERING LTD",
+  "company_number": "16000028",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "71129"
+  ],
+  "registered_office_address": {
+   "address_line_1": "43 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "WILLOW MEDIA LTD",
+  "company_number": "16000029",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "59111"
+  ],
+  "registered_office_address": {
+   "address_line_1": "36 Example Street",
+   "locality": "Edinburgh",
+   "postal_code": "EH1 1YZ"
+  }
+ },
+ {
+  "company_name": "WILLOW ACCOUNTS LTD",
+  "company_number": "16000030",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "69201"
+  ],
+  "registered_office_address": {
+   "address_line_1": "181 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "MEADOW ACCOUNTS LTD",
+  "company_number": "16000031",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "69201"
+  ],
+  "registered_office_address": {
+   "address_line_1": "60 Example Street",
+   "locality": "London",
+   "postal_code": "SW1A 1AA"
+  }
+ },
+ {
+  "company_name": "COPPER LOGISTICS LTD",
+  "company_number": "16000032",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "49410"
+  ],
+  "registered_office_address": {
+   "address_line_1": "39 Example Street",
+   "locality": "Manchester",
+   "postal_code": "M1 4BT"
+  }
+ },
+ {
+  "company_name": "SILVERLINE STUDIO LTD",
+  "company_number": "16000033",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "74100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "4 Example Street",
+   "locality": "Glasgow",
+   "postal_code": "G1 1XQ"
+  }
+ },
+ {
+  "company_name": "COPPER HOLDINGS LTD",
+  "company_number": "16000034",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "68 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "MAPLE CLEANING LTD",
+  "company_number": "16000035",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "81210"
+  ],
+  "registered_office_address": {
+   "address_line_1": "108 Example Street",
+   "locality": "Reading",
+   "postal_code": "RG1 2AB"
+  }
+ },
+ {
+  "company_name": "EMBER TRADING LTD",
+  "company_number": "16000036",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "47910"
+  ],
+  "registered_office_address": {
+   "address_line_1": "33 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "MEADOW BUILDERS LTD",
+  "company_number": "16000037",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "41202"
+  ],
+  "registered_office_address": {
+   "address_line_1": "102 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "KESTREL ENGINEERING LTD",
+  "company_number": "16000038",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "71129"
+  ],
+  "registered_office_address": {
+   "address_line_1": "124 Example Street",
+   "locality": "Edinburgh",
+   "postal_code": "EH1 1YZ"
+  }
+ },
+ {
+  "company_name": "NORTHGATE ENGINEERING LTD",
+  "company_number": "16000039",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "71129"
+  ],
+  "registered_office_address": {
+   "address_line_1": "18 Example Street",
+   "locality": "Reading",
+   "postal_code": "RG1 2AB"
+  }
+ },
+ {
+  "company_name": "COPPER CARE LTD",
+  "company_number": "16000040",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "88100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "29 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "HARBOUR FITNESS LTD",
+  "company_number": "16000041",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "93130"
+  ],
+  "registered_office_address": {
+   "address_line_1": "27 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "MAPLE CONSULTING LTD",
+  "company_number": "16000042",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "70229"
+  ],
+  "registered_office_address": {
+   "address_line_1": "138 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "OAK KITCHENS LTD",
+  "company_number": "16000043",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "19 Example Street",
+   "locality": "London",
+   "postal_code": "SW1A 1AA"
+  }
+ },
+ {
+  "company_name": "MEADOW CARE LTD",
+  "company_number": "16000044",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "88100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "39 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "LARK ANALYTICS LTD",
+  "company_number": "16000045",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62020"
+  ],
+  "registered_office_address": {
+   "address_line_1": "122 Example Street",
+   "locality": "London",
+   "postal_code": "SW1A 1AA"
+  }
+ },
+ {
+  "company_name": "BEACON KITCHENS LTD",
+  "company_number": "16000046",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "120 Example Street",
+   "locality": "Manchester",
+   "postal_code": "M1 4BT"
+  }
+ },
+ {
+  "company_name": "GRANITE HOLDINGS LTD",
+  "company_number": "16000047",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "22 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "EMBER LOGISTICS LTD",
+  "company_number": "16000048",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "49410"
+  ],
+  "registered_office_address": {
+   "address_line_1": "190 Example Street",
+   "locality": "Manchester",
+   "postal_code": "M1 4BT"
+  }
+ },
+ {
+  "company_name": "COPPER ANALYTICS LTD",
+  "company_number": "16000049",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62020"
+  ],
+  "registered_office_address": {
+   "address_line_1": "133 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "LARK CONSULTING LTD",
+  "company_number": "16000050",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "70229"
+  ],
+  "registered_office_address": {
+   "address_line_1": "38 Example Street",
+   "locality": "Leeds",
+   "postal_code": "LS1 5DL"
+  }
+ },
+ {
+  "company_name": "GRANITE CONSULTING LTD",
+  "company_number": "16000051",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "70229"
+  ],
+  "registered_office_address": {
+   "address_line_1": "165 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "WILLOW DIGITAL LTD",
+  "company_number": "16000052",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62012"
+  ],
+  "registered_office_address": {
+   "address_line_1": "133 Example Street",
+   "locality": "Slough",
+   "postal_code": "SL1 1XY"
+  }
+ },
+ {
+  "company_name": "LARK TRADING LTD",
+  "company_number": "16000053",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "47910"
+  ],
+  "registered_office_address": {
+   "address_line_1": "198 Example Street",
+   "locality": "Birmingham",
+   "postal_code": "B15 2TT"
+  }
+ },
+ {
+  "company_name": "EMBER STUDIO LTD",
+  "company_number": "16000054",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "74100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "163 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "NORTHGATE STUDIO LTD",
+  "company_number": "16000055",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "74100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "62 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "SILVERLINE ENGINEERING LTD",
+  "company_number": "16000056",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "71129"
+  ],
+  "registered_office_address": {
+   "address_line_1": "52 Example Street",
+   "locality": "Slough",
+   "postal_code": "SL1 1XY"
+  }
+ },
+ {
+  "company_name": "OAK HOLDINGS LTD",
+  "company_number": "16000057",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "8 Example Street",
+   "locality": "London",
+   "postal_code": "SW1A 1AA"
+  }
+ },
+ {
+  "company_name": "WILLOW ANALYTICS LTD",
+  "company_number": "16000058",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62020"
+  ],
+  "registered_office_address": {
+   "address_line_1": "50 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "LARK TRADING LTD",
+  "company_number": "16000059",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "47910"
+  ],
+  "registered_office_address": {
+   "address_line_1": "94 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "KESTREL DIGITAL LTD",
+  "company_number": "16000060",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62012"
+  ],
+  "registered_office_address": {
+   "address_line_1": "59 Example Street",
+   "locality": "Leeds",
+   "postal_code": "LS1 5DL"
+  }
+ },
+ {
+  "company_name": "EMBER HOLDINGS LTD",
+  "company_number": "16000061",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "53 Example Street",
+   "locality": "Leeds",
+   "postal_code": "LS1 5DL"
+  }
+ },
+ {
+  "company_name": "OAK HOLDINGS LTD",
+  "company_number": "16000062",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "123 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ },
+ {
+  "company_name": "BRIGHT TRADING LTD",
+  "company_number": "16000063",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "47910"
+  ],
+  "registered_office_address": {
+   "address_line_1": "170 Example Street",
+   "locality": "Glasgow",
+   "postal_code": "G1 1XQ"
+  }
+ },
+ {
+  "company_name": "NORTHGATE KITCHENS LTD",
+  "company_number": "16000064",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "123 Example Street",
+   "locality": "Edinburgh",
+   "postal_code": "EH1 1YZ"
+  }
+ },
+ {
+  "company_name": "EMBER PROPERTY LTD",
+  "company_number": "16000065",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "68209"
+  ],
+  "registered_office_address": {
+   "address_line_1": "23 Example Street",
+   "locality": "Edinburgh",
+   "postal_code": "EH1 1YZ"
+  }
+ },
+ {
+  "company_name": "MEADOW ENGINEERING LTD",
+  "company_number": "16000066",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "71129"
+  ],
+  "registered_office_address": {
+   "address_line_1": "191 Example Street",
+   "locality": "Bristol",
+   "postal_code": "BS1 4DJ"
+  }
+ },
+ {
+  "company_name": "COPPER DIGITAL LTD",
+  "company_number": "16000067",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "62012"
+  ],
+  "registered_office_address": {
+   "address_line_1": "44 Example Street",
+   "locality": "Slough",
+   "postal_code": "SL1 1XY"
+  }
+ },
+ {
+  "company_name": "MAPLE LOGISTICS LTD",
+  "company_number": "16000068",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "49410"
+  ],
+  "registered_office_address": {
+   "address_line_1": "152 Example Street",
+   "locality": "Reading",
+   "postal_code": "RG1 2AB"
+  }
+ },
+ {
+  "company_name": "MAPLE MEDIA LTD",
+  "company_number": "16000069",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "59111"
+  ],
+  "registered_office_address": {
+   "address_line_1": "157 Example Street",
+   "locality": "Glasgow",
+   "postal_code": "G1 1XQ"
+  }
+ },
+ {
+  "company_name": "LARK HOLDINGS LTD",
+  "company_number": "16000070",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "99999"
+  ],
+  "registered_office_address": {
+   "address_line_1": "40 Example Street",
+   "locality": "Glasgow",
+   "postal_code": "G1 1XQ"
+  }
+ },
+ {
+  "company_name": "OAK LOGISTICS LTD",
+  "company_number": "16000071",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "49410"
+  ],
+  "registered_office_address": {
+   "address_line_1": "186 Example Street",
+   "locality": "Reading",
+   "postal_code": "RG1 2AB"
+  }
+ },
+ {
+  "company_name": "MAPLE KITCHENS LTD",
+  "company_number": "16000072",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "56101"
+  ],
+  "registered_office_address": {
+   "address_line_1": "112 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "OAK CARE LTD",
+  "company_number": "16000073",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "88100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "65 Example Street",
+   "locality": "Leeds",
+   "postal_code": "LS1 5DL"
+  }
+ },
+ {
+  "company_name": "SILVERLINE CARE LTD",
+  "company_number": "16000074",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "88100"
+  ],
+  "registered_office_address": {
+   "address_line_1": "196 Example Street",
+   "locality": "London",
+   "postal_code": "E1 6AN"
+  }
+ },
+ {
+  "company_name": "FOX FITNESS LTD",
+  "company_number": "16000075",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "93130"
+  ],
+  "registered_office_address": {
+   "address_line_1": "34 Example Street",
+   "locality": "London",
+   "postal_code": "E1 6AN"
+  }
+ },
+ {
+  "company_name": "LARK BUILDERS LTD",
+  "company_number": "16000076",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "41202"
+  ],
+  "registered_office_address": {
+   "address_line_1": "118 Example Street",
+   "locality": "Slough",
+   "postal_code": "SL1 1XY"
+  }
+ },
+ {
+  "company_name": "MAPLE ACCOUNTS LTD",
+  "company_number": "16000077",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "69201"
+  ],
+  "registered_office_address": {
+   "address_line_1": "137 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "OAK LOGISTICS LTD",
+  "company_number": "16000078",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "49410"
+  ],
+  "registered_office_address": {
+   "address_line_1": "113 Example Street",
+   "locality": "Cardiff",
+   "postal_code": "CF10 1EP"
+  }
+ },
+ {
+  "company_name": "OAK PROPERTY LTD",
+  "company_number": "16000079",
+  "company_status": "active",
+  "company_type": "ltd",
+  "date_of_creation": "2026-11-23",
+  "sic_codes": [
+   "68209"
+  ],
+  "registered_office_address": {
+   "address_line_1": "199 Example Street",
+   "locality": "Nottingham",
+   "postal_code": "NG1 5FS"
+  }
+ }
+]

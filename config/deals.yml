@@ -1,0 +1,55 @@
+# How to read the affiliate product feed, and which comparison pages to generate.
+#
+# columns: maps our field names to the column names in YOUR feed.
+# Awin's standard feed column names are filled in below. If your feed names a
+# column differently (check the first line of the CSV), change it here.
+# Leave a field blank and it is worked out from the product name instead
+# (e.g. "Unlimited data, 24 months" -> data = unlimited, contract = 24 months).
+
+columns:
+  id: aw_product_id
+  name: product_name
+  merchant: merchant_name
+  price: search_price          # monthly price in £
+  url: aw_deep_link            # your tracked affiliate link
+  image: merchant_image_url
+  description: description
+  data_gb: ""                  # e.g. custom_1 if your feed has a data allowance column
+  contract_months: ""          # e.g. custom_2
+  network: ""                  # e.g. brand; falls back to merchant name
+  upfront: ""                  # upfront cost column, if any
+
+# Only keep products whose name or category contains one of these words (blank list = keep all).
+include_keywords: ["sim"]
+exclude_keywords: ["handset", "iphone", "galaxy", "pixel"]
+
+# Comparison pages. Each becomes /deals/<slug>/. Filters you can use:
+#   max_price, min_data_gb, unlimited (true), max_contract_months, min_contract_months, network
+pages:
+  - slug: cheapest-sim-only-deals
+    title: Cheapest SIM-only deals
+    intro: Every SIM-only deal we track, cheapest first.
+    filters: {}
+  - slug: sim-only-under-10
+    title: SIM-only deals under £10 a month
+    intro: The best value SIM-only plans for less than a tenner a month.
+    filters: {max_price: 10}
+  - slug: unlimited-data-sim-only
+    title: Unlimited data SIM-only deals
+    intro: Never worry about your allowance again.
+    filters: {unlimited: true}
+  - slug: 100gb-sim-only-under-15
+    title: 100GB+ SIM-only deals under £15
+    intro: Big data allowances without the big bill.
+    filters: {min_data_gb: 100, max_price: 15}
+  - slug: 30-day-sim-only
+    title: 30-day rolling SIM-only deals
+    intro: No long contract. Leave or switch any month.
+    filters: {max_contract_months: 1}
+  - slug: 12-month-sim-only
+    title: 12-month SIM-only deals
+    intro: Lock in a low price for a year.
+    filters: {min_contract_months: 12, max_contract_months: 12}
+
+# Also make one page per network, e.g. /deals/network/giffgaff/
+network_pages: true

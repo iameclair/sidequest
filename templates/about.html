@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}About – SnapInsight{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>About SnapInsight</h1>
+  <p class="lead">SnapInsight takes snapshots of useful UK data on a schedule and turns them into something you can act on.</p>
+</section>
+<section class="prose">
+  <h2>Where the data comes from</h2>
+  <p><strong>New company leads</strong> come from Companies House, the UK's official register of companies. We collect each week's new registrations, add a plain-English industry and postcode area, and package them as a spreadsheet. Contains public sector information licensed under the Open Government Licence v3.0.</p>
+  <p><strong>SIM-only deals</strong> come from product feeds supplied by mobile networks through affiliate networks. We list deals cheapest first and earn a commission on some of them, which pays for the site.</p>
+  <h2>Contact</h2>
+  <p>Questions, corrections or data requests: <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></p>
+</section>
+{% endblock %}

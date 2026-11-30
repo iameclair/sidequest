@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}New UK company leads, updated weekly – SnapInsight{% endblock %}
+{% block description %}Every newly incorporated UK company each week, with sector, address and postcode area. CSV delivered every Monday.{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Every new UK company, every Monday.</h1>
+  <p class="lead">A clean spreadsheet of companies registered at Companies House in the past week, with industry, registered address and postcode area. Filter it to your patch and reach new businesses before anyone else does.</p>
+  <p><a class="btn btn-big" href="{{ site.leads_checkout_url }}">Subscribe – {{ site.leads_price }}</a></p>
+  <p class="muted">Cancel any time. CSV opens in Excel and Google Sheets.</p>
+</section>
+
+{% if summary %}
+<section>
+  <h2>This week at a glance{% if week %} <span class="muted">({{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b %Y") }})</span>{% endif %}</h2>
+  <div class="stats">
+    <div><p class="big">{{ summary.total | thousands }}</p><p class="muted">new companies</p></div>
+    <div><p class="big">{{ summary.trading | thousands }}</p><p class="muted">trading (not dormant)</p></div>
+  </div>
+  <div class="cols">
+    <div>
+      <h3>Top sectors</h3>
+      <table><tbody>
+        {% for name, n in summary.top_sectors %}<tr><td>{{ name }}</td><td class="num">{{ n | thousands }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+    <div>
+      <h3>Top postcode areas</h3>
+      <table><tbody>
+        {% for name, n in summary.top_areas %}<tr><td>{{ name }}</td><td class="num">{{ n | thousands }}</td></tr>{% endfor %}
+      </tbody></table>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if sample %}
+<section>
+  <h2>Sample rows</h2>
+  <p class="muted">A handful from this week. Subscribers get every company plus full address, SIC codes and company type.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Company</th><th>Registered</th><th>Sector</th><th>Area</th></tr></thead>
+    <tbody>
+      {% for l in sample %}
+      <tr><td><a href="{{ l.companies_house_url }}" rel="nofollow">{{ l.company_name }}</a></td>
+          <td>{{ l.incorporated_on | nicedate }}</td><td>{{ l.sector }}</td>
+          <td>{{ l.postcode_area }}{% if l.area_name %} ({{ l.area_name }}){% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<section>
+  <h2>What's in the file</h2>
+  <ul>
+    <li>Company name, number and Companies House link</li>
+    <li>Date registered and company type</li>
+    <li>Industry sector and SIC codes, with dormant companies flagged</li>
+    <li>Registered office address, postcode and postcode area name</li>
+  </ul>
+  <p><a class="btn" href="{{ site.leads_checkout_url }}">Subscribe – {{ site.leads_price }}</a></p>
+</section>
+{% endblock %}

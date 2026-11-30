@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} ({{ updated.strftime("%B %Y") }}) – SnapInsight{% endblock %}
+{% block description %}{{ page.intro }} {{ page.deals | length }} deals from {{ page.deals[0].price | gbp }} a month, updated daily.{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="crumbs"><a href="/deals/">SIM-only deals</a> ›</p>
+  <h1>{{ page.title }}</h1>
+  <p class="lead">{{ page.intro }} {{ page.deals | length }} deals, from {{ page.deals[0].price | gbp }} a month.</p>
+</section>
+<section>
+  {% with deals=page.deals %}{% include "_deal_table.html" %}{% endwith %}
+</section>
+{% if related %}
+<section>
+  <h2>More comparisons</h2>
+  <ul class="chips">
+    {% for p in related %}<li><a href="/deals/{{ p.path }}/">{{ p.title }}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
+{% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

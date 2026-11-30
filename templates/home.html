@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Fresh UK data, snapped daily.</h1>
+  <p class="lead">SnapInsight collects public and partner data every day and turns it into lists and comparisons you can actually use.</p>
+</section>
+
+<section class="cards">
+  <article class="card">
+    <h2>New company leads</h2>
+    {% if leads_summary %}
+    <p class="big">{{ leads_summary.trading | thousands }}</p>
+    <p class="muted">new trading UK companies in the last 7 days</p>
+    {% endif %}
+    <p>Every newly registered UK company, sorted by area and industry, in your inbox each Monday. Built for accountants, insurers, banks and agencies looking for new clients.</p>
+    <a class="btn" href="/leads/">See this week's preview</a>
+  </article>
+  <article class="card">
+    <h2>SIM-only deals</h2>
+    {% if has_deals %}
+    <p>Compare SIM-only plans by price, data and contract length, refreshed every night.</p>
+    <ul class="links">
+      {% for p in deal_pages %}<li><a href="/deals/{{ p.path }}/">{{ p.title }}</a></li>{% endfor %}
+    </ul>
+    <a class="btn" href="/deals/">Compare deals</a>
+    {% else %}
+    <p>Daily-updated SIM-only comparisons are coming soon.</p>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}
