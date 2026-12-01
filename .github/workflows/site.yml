@@ -31,7 +31,7 @@ jobs:
           COMPANIES_HOUSE_API_KEY: ${{ secrets.COMPANIES_HOUSE_API_KEY }}
           DEALS_FEED_URL: ${{ secrets.DEALS_FEED_URL }}
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
-          LEADS_CHECKOUT_URL: ${{ vars.LEADS_CHECKOUT_URL }}
+          LEADS_CHECKOUT_URL: ${{ vars.LEADS_CHECKOUT_URL || secrets.LEADS_CHECKOUT_URL }}
           LEADS_PRICE: ${{ vars.LEADS_PRICE }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
         run: python -m snapinsight build-site --out _site
