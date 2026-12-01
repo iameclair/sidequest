@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date
 
 from snapinsight.leads import delivery, export
 from snapinsight.leads.companies_house import CompaniesHouseClient
@@ -98,34 +98,39 @@ def test_client_asks_one_day_at_a_time():
     assert [c["incorporated_from"] for c in session.calls] == ["2026-11-27", "2026-11-28", "2026-11-29"]
 
 
+def _sub(id_, status, price="price_A", email="a@x.com", name="Ann"):
+    return {"id": id_, "status": status, "items": {"data": [{"price": {"id": price}}]},
+            "customer": {"email": email, "name": name}}
+
+
 def test_subscriber_entitlement():
-    now = datetime(2026, 11, 30, tzinfo=timezone.utc)
-    assert delivery.is_entitled({"status": "active", "variant_id": 5}, now, set())
-    assert delivery.is_entitled({"status": "cancelled", "ends_at": "2026-12-10T00:00:00Z"}, now, set())
-    assert not delivery.is_entitled({"status": "cancelled", "ends_at": "2026-11-01T00:00:00Z"}, now, set())
-    assert not delivery.is_entitled({"status": "expired"}, now, set())
-    assert not delivery.is_entitled({"status": "active", "variant_id": 9}, now, {"5"})
+    assert delivery.is_entitled(_sub("s1", "active"), set())
+    assert delivery.is_entitled(_sub("s1", "trialing"), {"price_A"})
+    assert not delivery.is_entitled(_sub("s1", "canceled"), set())
+    assert not delivery.is_entitled(_sub("s1", "incomplete_expired"), set())
+    assert not delivery.is_entitled(_sub("s1", "active", price="price_B"), {"price_A"})
 
 
 def test_fetch_subscribers_follows_pages():
     class S:
         def __init__(self):
-            self.urls = []
+            self.calls = []
 
-        def get(self, url, headers=None, params=None, timeout=None):
-            self.urls.append(url)
-            page1 = {"data": [{"attributes": {"status": "active", "user_email": "A@x.com", "user_name": "Ann"}}],
-                     "links": {"next": "https://api.lemonsqueezy.com/v1/subscriptions?page[number]=2"}}
-            page2 = {"data": [{"attributes": {"status": "expired", "user_email": "b@x.com"}},
-                              {"attributes": {"status": "on_trial", "user_email": "c@x.com"}}],
-                     "links": {"next": None}}
-            body = page1 if len(self.urls) == 1 else page2
+        def get(self, url, params=None, auth=None, timeout=None):
+            self.calls.append(dict(params))
+            if len(self.calls) == 1:
+                body = {"data": [_sub("s1", "active", email="A@x.com")], "has_more": True}
+            else:
+                body = {"data": [_sub("s2", "canceled", email="b@x.com"),
+                                 _sub("s3", "trialing", email="c@x.com")], "has_more": False}
             r = _Resp(200, body)
             r.raise_for_status = lambda: None
             return r
 
-    subs = delivery.fetch_subscribers("k", "1", set(), session=S())
+    session = S()
+    subs = delivery.fetch_subscribers("sk_test", {"price_A"}, session=session)
     assert [s.email for s in subs] == ["a@x.com", "c@x.com"]
+    assert session.calls[1]["starting_after"] == "s1"
 
 
 def test_email_and_send():

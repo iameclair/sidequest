@@ -40,9 +40,8 @@ class SiteSettings:
 
 @dataclass
 class DeliverySettings:
-    lemonsqueezy_api_key: str
-    lemonsqueezy_store_id: str
-    lemonsqueezy_variant_ids: set[str]
+    stripe_secret_key: str
+    stripe_price_ids: set[str]
     s3_endpoint: str
     s3_region: str
     s3_bucket: str
@@ -57,11 +56,10 @@ class DeliverySettings:
 
     @classmethod
     def load(cls) -> "DeliverySettings":
-        variants = {v.strip() for v in env("LEMONSQUEEZY_VARIANT_IDS").split(",") if v.strip()}
+        prices = {v.strip() for v in env("STRIPE_PRICE_IDS").split(",") if v.strip()}
         return cls(
-            lemonsqueezy_api_key=require("LEMONSQUEEZY_API_KEY"),
-            lemonsqueezy_store_id=require("LEMONSQUEEZY_STORE_ID"),
-            lemonsqueezy_variant_ids=variants,
+            stripe_secret_key=require("STRIPE_SECRET_KEY"),
+            stripe_price_ids=prices,
             s3_endpoint=env("S3_ENDPOINT"),  # blank = AWS S3; set for Cloudflare R2 etc.
             s3_region=env("S3_REGION", "auto"),
             s3_bucket=require("S3_BUCKET"),

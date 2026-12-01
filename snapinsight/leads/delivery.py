@@ -9,16 +9,16 @@ from __future__ import annotations
 import smtplib
 import ssl
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from email.message import EmailMessage
 from pathlib import Path
 from typing import Callable, Iterable
 
 import requests
 
-LS_API = "https://api.lemonsqueezy.com/v1"
-# A cancelled subscription keeps access until the end of the period already paid for.
-LIVE_STATUSES = {"active", "on_trial", "past_due"}
+STRIPE_API = "https://api.stripe.com/v1"
+# In Stripe a cancelled subscription stays "active" until the paid period ends,
+# so these statuses are exactly the people who should get this week's file.
+LIVE_STATUSES = {"active", "trialing", "past_due"}
 
 
 @dataclass(frozen=True)
@@ -27,44 +27,36 @@ class Subscriber:
     name: str
 
 
-def _parse_time(value: str | None) -> datetime | None:
-    if not value:
-        return None
-    return datetime.fromisoformat(value.replace("Z", "+00:00"))
+def subscription_prices(sub: dict) -> set[str]:
+    return {item["price"]["id"] for item in (sub.get("items") or {}).get("data", []) if item.get("price")}
 
 
-def is_entitled(attrs: dict, now: datetime, variant_ids: set[str]) -> bool:
-    if variant_ids and str(attrs.get("variant_id")) not in variant_ids:
+def is_entitled(sub: dict, price_ids: set[str]) -> bool:
+    if sub.get("status") not in LIVE_STATUSES:
         return False
-    status = attrs.get("status")
-    if status in LIVE_STATUSES:
-        return True
-    if status == "cancelled":
-        ends_at = _parse_time(attrs.get("ends_at"))
-        return ends_at is not None and ends_at > now
-    return False
+    return not price_ids or bool(subscription_prices(sub) & price_ids)
 
 
-def fetch_subscribers(api_key: str, store_id: str, variant_ids: set[str],
-                      session: requests.Session | None = None,
-                      now: datetime | None = None) -> list[Subscriber]:
+def fetch_subscribers(secret_key: str, price_ids: set[str],
+                      session: requests.Session | None = None) -> list[Subscriber]:
+    """Everyone with a live subscription to one of `price_ids` (all prices if empty)."""
     session = session or requests.Session()
-    now = now or datetime.now(timezone.utc)
-    headers = {"Accept": "application/vnd.api+json", "Authorization": f"Bearer {api_key}"}
-    url: str | None = f"{LS_API}/subscriptions"
-    params: dict | None = {"filter[store_id]": store_id, "page[size]": 100}
     found: dict[str, Subscriber] = {}
-    while url:
-        resp = session.get(url, headers=headers, params=params, timeout=30)
+    params: dict = {"status": "all", "limit": 100, "expand[]": "data.customer"}
+    while True:
+        resp = session.get(f"{STRIPE_API}/subscriptions", params=params,
+                           auth=(secret_key, ""), timeout=30)
         resp.raise_for_status()
         body = resp.json()
-        for row in body.get("data", []):
-            attrs = row.get("attributes", {})
-            email = (attrs.get("user_email") or "").strip().lower()
-            if email and is_entitled(attrs, now, variant_ids):
-                found[email] = Subscriber(email=email, name=attrs.get("user_name") or "")
-        url = (body.get("links") or {}).get("next")
-        params = None  # the "next" link already carries the query string
+        rows = body.get("data", [])
+        for sub in rows:
+            customer = sub.get("customer") if isinstance(sub.get("customer"), dict) else {}
+            email = (customer.get("email") or "").strip().lower()
+            if email and is_entitled(sub, price_ids):
+                found[email] = Subscriber(email=email, name=customer.get("name") or "")
+        if not body.get("has_more") or not rows:
+            break
+        params["starting_after"] = rows[-1]["id"]
     return sorted(found.values(), key=lambda s: s.email)
 
 

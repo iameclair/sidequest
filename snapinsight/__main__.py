@@ -100,8 +100,7 @@ def cmd_send_leads(args) -> int:
         return 0
 
     cfg = DeliverySettings.load()
-    subscribers = delivery.fetch_subscribers(cfg.lemonsqueezy_api_key, cfg.lemonsqueezy_store_id,
-                                             cfg.lemonsqueezy_variant_ids)
+    subscribers = delivery.fetch_subscribers(cfg.stripe_secret_key, cfg.stripe_price_ids)
     log.info("%d active subscribers", len(subscribers))
     if not subscribers:
         return 0
