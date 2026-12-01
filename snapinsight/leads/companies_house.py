@@ -6,14 +6,17 @@ Rate limit is 600 requests per 5 minutes; a week of incorporations needs only a 
 
 from __future__ import annotations
 
+import logging
 import time
-from datetime import date
+from datetime import date, timedelta
 from typing import Iterator
 
 import requests
 
 BASE_URL = "https://api.company-information.service.gov.uk"
-PAGE_SIZE = 5000  # the advanced-search endpoint's maximum page size
+PAGE_SIZE = 1000  # smaller pages are far more reliable than the 5000 maximum
+
+log = logging.getLogger(__name__)
 
 
 class CompaniesHouseError(RuntimeError):
@@ -36,6 +39,8 @@ class CompaniesHouseClient:
             resp = self._session.get(f"{BASE_URL}{path}", params=params, timeout=60)
             if resp.status_code == 429 or resp.status_code >= 500:
                 # Back off on rate limiting or a server hiccup, then retry.
+                log.warning("Companies House returned %s (attempt %d): %s",
+                            resp.status_code, attempt + 1, resp.text[:200])
                 self._sleep(min(60, 5 * 2 ** attempt))
                 continue
             if resp.status_code == 404:
@@ -46,12 +51,22 @@ class CompaniesHouseClient:
         raise CompaniesHouseError(f"Gave up after {self._max_retries} retries on {path}")
 
     def incorporated_between(self, start: date, end: date) -> Iterator[dict]:
-        """Yield every active company incorporated from `start` to `end` inclusive."""
+        """Yield every active company incorporated from `start` to `end` inclusive.
+
+        Asks one day at a time: a single day is a few thousand companies, which keeps
+        each search small and well inside the endpoint's result limits.
+        """
+        day = start
+        while day <= end:
+            yield from self._incorporated_on(day)
+            day += timedelta(days=1)
+
+    def _incorporated_on(self, day: date) -> Iterator[dict]:
         start_index = 0
         while True:
             data = self._get("/advanced-search/companies", {
-                "incorporated_from": start.isoformat(),
-                "incorporated_to": end.isoformat(),
+                "incorporated_from": day.isoformat(),
+                "incorporated_to": day.isoformat(),
                 "company_status": "active",
                 "size": PAGE_SIZE,
                 "start_index": start_index,

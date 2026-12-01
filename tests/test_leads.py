@@ -83,10 +83,19 @@ def test_client_paginates_and_retries(monkeypatch):
         _Resp(200, {"items": [_item("3")]}),
     ])
     client = CompaniesHouseClient("key", session=session, sleep=lambda s: None)
-    got = list(client.incorporated_between(date(2026, 11, 23), date(2026, 11, 29)))
+    got = list(client.incorporated_between(date(2026, 11, 23), date(2026, 11, 23)))
     assert [g["company_number"] for g in got] == ["1", "2", "3"]
     assert session.auth == ("key", "")
     assert session.calls[-1]["start_index"] == 2
+    assert session.calls[-1]["incorporated_from"] == session.calls[-1]["incorporated_to"] == "2026-11-23"
+
+
+def test_client_asks_one_day_at_a_time():
+    session = _Session([_Resp(200, {"items": [_item(str(i))]}) for i in range(3)])
+    client = CompaniesHouseClient("key", session=session, sleep=lambda s: None)
+    got = list(client.incorporated_between(date(2026, 11, 27), date(2026, 11, 29)))
+    assert len(got) == 3
+    assert [c["incorporated_from"] for c in session.calls] == ["2026-11-27", "2026-11-28", "2026-11-29"]
 
 
 def test_subscriber_entitlement():
