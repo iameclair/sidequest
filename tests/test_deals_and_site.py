@@ -69,5 +69,5 @@ def test_site_builds_with_deals(tmp_path):
 def test_site_builds_without_any_data(tmp_path):
     out = SiteBuilder(tmp_path / "site", _settings()).build(
         leads_summary=None, leads_sample=[], leads_week=None, deals=None, feed_cfg=CFG)
-    assert "coming" in (out / "deals" / "index.html").read_text()
+    assert "How to choose a SIM-only deal" in (out / "deals" / "index.html").read_text()
     assert (out / "index.html").exists()
