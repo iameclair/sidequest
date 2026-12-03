@@ -3,6 +3,7 @@
   python -m snapinsight build-site [--out _site] [--sample]
   python -m snapinsight export-leads [--out out/]     # write this week's CSV locally
   python -m snapinsight send-leads [--dry-run]        # weekly subscriber delivery
+  python -m snapinsight send-leads --test-to you@x    # send only to one address (skips Stripe)
 """
 
 from __future__ import annotations
@@ -100,8 +101,12 @@ def cmd_send_leads(args) -> int:
         return 0
 
     cfg = DeliverySettings.load()
-    subscribers = delivery.fetch_subscribers(cfg.stripe_secret_key, cfg.stripe_price_ids)
-    log.info("%d active subscribers", len(subscribers))
+    if args.test_to:
+        subscribers = [delivery.Subscriber(email=args.test_to.strip().lower(), name="")]
+        log.info("Test send: emailing only %s (Stripe not checked)", args.test_to)
+    else:
+        subscribers = delivery.fetch_subscribers(cfg.stripe_secret_key, cfg.stripe_price_ids)
+        log.info("%d active subscribers", len(subscribers))
     if not subscribers:
         return 0
 
@@ -136,6 +141,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("send-leads", help="email this week's CSV to subscribers")
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--sample", action="store_true")
+    p.add_argument("--test-to", default="", help="send only to this address, skipping Stripe")
     p.set_defaults(func=cmd_send_leads)
 
     args = parser.parse_args(argv)

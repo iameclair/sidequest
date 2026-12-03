@@ -9,6 +9,10 @@ on:
         description: "Build the file but don't upload or email"
         type: boolean
         default: true
+      test_email:
+        description: "Send only to this address (skips Stripe). Untick dry run to use it."
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -39,9 +43,14 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
+          EVENT_NAME: ${{ github.event_name }}
+          DRY_RUN: ${{ inputs.dry_run }}
+          TEST_EMAIL: ${{ inputs.test_email }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.dry_run }}" = "true" ]; then
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$DRY_RUN" = "true" ]; then
             python -m snapinsight send-leads --dry-run
+          elif [ "$EVENT_NAME" = "workflow_dispatch" ] && [ -n "$TEST_EMAIL" ]; then
+            python -m snapinsight send-leads --test-to "$TEST_EMAIL"
           else
             python -m snapinsight send-leads
           fi
