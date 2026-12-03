@@ -18,8 +18,9 @@ a { color: var(--accent); }
 
 .top { background: var(--card); border-bottom: 1px solid var(--line); }
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
-.brand { font-weight: 800; font-size: 1.25rem; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
-.brand span { color: var(--accent); }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-family: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-weight: 700; font-size: 1.35rem; color: var(--ink); text-decoration: none; letter-spacing: -0.03em; }
+.brand img { display: block; border-radius: 8px; }
+.brand-word span { color: var(--accent); }
 nav { display: flex; gap: 18px; flex-wrap: wrap; }
 nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
 nav a:hover { color: var(--accent); }

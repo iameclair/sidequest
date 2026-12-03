@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="SnapInsight">
+  <rect width="120" height="120" rx="28" fill="#0f7b6c"/>
+  <path d="M28 44 V28 H44 M76 28 H92 V44 M28 76 V92 H44 M92 76 V92 H76" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="42" y="62" width="10" height="18" rx="2.5" fill="#fff"/>
+  <rect x="55" y="52" width="10" height="28" rx="2.5" fill="#fff"/>
+  <rect x="68" y="42" width="10" height="38" rx="2.5" fill="#fff"/>
+</svg>
