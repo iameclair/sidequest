@@ -54,9 +54,3 @@ jobs:
           else
             python -m snapinsight send-leads
           fi
-      - name: Keep a copy of the file on the run (for checking)
-        uses: actions/upload-artifact@v4
-        with:
-          name: leads-csv
-          path: out/*.csv
-          retention-days: 7
