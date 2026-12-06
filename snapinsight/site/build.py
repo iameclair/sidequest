@@ -11,6 +11,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from ..config import SiteSettings
+from ..deals.esim import TravelEsim, group_by_destination
 from ..deals.feed import Deal, FeedConfig, apply_filters, slugify
 from ..leads.export import Lead
 
@@ -51,7 +52,7 @@ class SiteBuilder:
 
     def build(self, *, leads_summary: dict | None, leads_sample: list[Lead],
               leads_week: tuple[date, date] | None, deals: list[Deal] | None,
-              feed_cfg: FeedConfig | None) -> Path:
+              feed_cfg: FeedConfig | None, esims: list[TravelEsim] | None = None) -> Path:
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
@@ -72,6 +73,15 @@ class SiteBuilder:
                              related=[p for p in deal_pages if p is not page][:8])
         else:
             self._render("deals_soon.html", "deals/")
+
+        if esims:
+            groups = group_by_destination(esims)
+            self._render("esim_index.html", "travel-esim/", groups=groups, total=len(esims))
+            for g in groups:
+                self._render("esim_page.html", f"travel-esim/{g['path']}/", group=g,
+                             others=[o for o in groups if o is not g][:12])
+        else:
+            self._render("esim_soon.html", "travel-esim/")
 
         if leads_summary:
             # Small public JSON of the weekly numbers (handy for social posts / embeds).

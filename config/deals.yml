@@ -53,3 +53,13 @@ pages:
 
 # Also make one page per network, e.g. /deals/network/giffgaff/
 network_pages: true
+
+# Travel eSIMs (data for trips abroad) get their own section at /travel-esim/,
+# and are kept out of the UK SIM-only tables above.
+travel_esim:
+  merchants: ["Simbye"]        # every product from these advertisers is a travel eSIM
+  keywords: ["travel esim"]    # or any product whose name contains one of these
+  columns:                     # leave blank to read them from the product name
+    destination: ""            # e.g. custom_1 if the feed has a country column
+    validity_days: ""
+    data_gb: ""

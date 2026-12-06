@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} travel eSIM deals ({{ updated.strftime("%B %Y") }}) – SnapInsight{% endblock %}
+{% block description %}{{ group.esims | length }} travel eSIM plans for {{ group.name }} from {{ group.from_price | gbp }}, compared by data and validity. Updated daily.{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="crumbs"><a href="/travel-esim/">Travel eSIMs</a> ›</p>
+  <h1>Travel eSIMs for {{ group.name }}</h1>
+  <p class="lead">{{ group.esims | length }} data plans for {{ group.name }}, cheapest first, from {{ group.from_price | gbp }}. Install before you fly and switch on when you land.</p>
+</section>
+<section>
+  {% with esims=group.esims, show_destination=false %}{% include "_esim_table.html" %}{% endwith %}
+  <p class="muted">"Per GB" helps compare plans of different sizes. Unlimited plans may slow down after heavy use; check the provider's fair use terms.</p>
+</section>
+{% if others %}
+<section>
+  <h2>Other destinations</h2>
+  <ul class="chips">{% for g in others %}<li><a href="/travel-esim/{{ g.path }}/">{{ g.name }}</a></li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endblock %}
+{% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

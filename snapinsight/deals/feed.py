@@ -54,6 +54,11 @@ class FeedConfig:
     exclude_keywords: list[str] = field(default_factory=list)
     pages: list[dict] = field(default_factory=list)
     network_pages: bool = True
+    travel_esim: dict = field(default_factory=dict)
+
+    def esim_config(self):
+        from .esim import EsimConfig  # local import: esim.py imports this module
+        return EsimConfig.from_raw(self.travel_esim)
 
     @classmethod
     def load(cls, path: Path) -> "FeedConfig":
@@ -64,6 +69,7 @@ class FeedConfig:
             exclude_keywords=[k.lower() for k in raw.get("exclude_keywords") or []],
             pages=raw.get("pages") or [],
             network_pages=bool(raw.get("network_pages", True)),
+            travel_esim=raw.get("travel_esim") or {},
         )
 
 
@@ -134,9 +140,13 @@ def _col(row: dict, cfg: FeedConfig, key: str) -> str:
 
 
 def parse_feed(text: str, cfg: FeedConfig) -> list[Deal]:
+    """UK SIM-only deals. Travel eSIMs in the same feed are left out (see esim.py)."""
+    esim_cfg = cfg.esim_config()
     deals: dict[str, Deal] = {}
     for row in csv.DictReader(io.StringIO(text)):
         name = _col(row, cfg, "name")
+        if esim_cfg.is_travel_esim(_col(row, cfg, "merchant"), name):
+            continue
         price = parse_price(_col(row, cfg, "price"))
         url = _col(row, cfg, "url")
         if not name or price is None or not url:

@@ -66,7 +66,9 @@ Any SMTP provider (Resend, Postmark, Brevo, Amazon SES). Verify snapinsight.co.u
 3. Open the feed and check its first line against `config/deals.yml → columns`. If your feed has dedicated columns for data allowance or contract length, put their names there; otherwise they're read from the product name.
 4. Add or edit comparison pages in `config/deals.yml → pages`. Each one becomes a page targeting a search people actually type.
 
-Until `DEALS_FEED_URL` is set, `/deals/` shows a "coming soon" page, so the site never shows made-up deals.
+Until `DEALS_FEED_URL` is set, `/deals/` shows a buying guide, so the site never shows made-up deals.
+
+**Travel eSIMs** (e.g. Simbye) can come through the same feed. Anything from an advertiser listed under `travel_esim.merchants` in `config/deals.yml`, or with "travel esim" in its name, is kept out of the SIM-only tables and shown at `/travel-esim/` instead: one page per destination, cheapest first, with price per GB. Until the feed has any, `/travel-esim/` shows a guide to travel eSIMs. Add new eSIM advertisers to `travel_esim.merchants` when you join them.
 
 ### Optional variables
 `SITE_DOMAIN` (default `snapinsight.co.uk`), `CONTACT_EMAIL` (default `hello@<domain>`).

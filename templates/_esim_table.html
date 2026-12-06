@@ -1,0 +1,16 @@
+<div class="scroll"><table class="deals">
+  <thead><tr>{% if show_destination %}<th>Destination</th>{% endif %}<th>Plan</th><th>Data</th><th>Valid for</th><th class="num">Price</th><th class="num">Per GB</th><th></th></tr></thead>
+  <tbody>
+    {% for e in esims %}
+    <tr>
+      {% if show_destination %}<td>{{ e.destination }}</td>{% endif %}
+      <td>{{ e.name }}<br><span class="muted">{{ e.merchant }}</span></td>
+      <td>{{ e.data_label }}</td>
+      <td>{{ e.validity_label }}</td>
+      <td class="num"><strong>{{ e.price | gbp }}</strong></td>
+      <td class="num">{% if e.price_per_gb %}{{ e.price_per_gb | gbp }}{% else %}–{% endif %}</td>
+      <td><a class="btn btn-small" href="{{ e.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>

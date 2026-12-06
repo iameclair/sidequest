@@ -59,12 +59,16 @@ def cmd_build_site(args) -> int:
     else:
         log.warning("COMPANIES_HOUSE_API_KEY not set: leads preview will be empty")
 
-    deals, feed_cfg = None, FeedConfig.load(DEALS_CONFIG)
+    from .deals.esim import parse_esims
+
+    deals, esims, feed_cfg = None, None, FeedConfig.load(DEALS_CONFIG)
     feed_source = str(SAMPLE_FEED) if use_sample else env("DEALS_FEED_URL")
     if feed_source:
         try:
-            deals = parse_feed(load_feed_text(feed_source), feed_cfg)
-            log.info("Parsed %d deals", len(deals))
+            feed_text = load_feed_text(feed_source)
+            deals = parse_feed(feed_text, feed_cfg)
+            esims = parse_esims(feed_text, feed_cfg.columns, feed_cfg.esim_config())
+            log.info("Parsed %d SIM-only deals and %d travel eSIMs", len(deals), len(esims))
         except Exception as exc:
             log.error("Deals skipped: %s", exc)
     else:
@@ -72,7 +76,7 @@ def cmd_build_site(args) -> int:
 
     out = SiteBuilder(Path(args.out), settings).build(
         leads_summary=leads_summary, leads_sample=leads_sample, leads_week=week,
-        deals=deals, feed_cfg=feed_cfg)
+        deals=deals, feed_cfg=feed_cfg, esims=esims)
     log.info("Site written to %s", out)
     return 0
 

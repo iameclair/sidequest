@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Compare travel eSIMs by destination – SnapInsight{% endblock %}
+{% block description %}Compare {{ total }} travel eSIM data plans across {{ groups | length }} destinations by price, data and validity. Updated daily.{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Compare travel eSIMs</h1>
+  <p class="lead">Data plans for trips abroad, compared by price, data allowance and how long they last. {{ total }} plans across {{ groups | length }} destinations, refreshed every night.</p>
+</section>
+<section>
+  <h2>Choose your destination</h2>
+  <ul class="chips">
+    {% for g in groups %}<li><a href="/travel-esim/{{ g.path }}/">{{ g.name }} <span>from {{ g.from_price | gbp }}</span></a></li>{% endfor %}
+  </ul>
+</section>
+{% include "_esim_guide.html" %}
+{% endblock %}
+{% block disclosure %}{% include "_disclosure.html" %}{% endblock %}
