@@ -46,6 +46,7 @@ class EsimConfig:
     merchants: list[str] = field(default_factory=list)
     keywords: list[str] = field(default_factory=list)
     columns: dict[str, str] = field(default_factory=dict)
+    providers: list[dict] = field(default_factory=list)
 
     @classmethod
     def from_raw(cls, raw: dict | None) -> "EsimConfig":
@@ -54,6 +55,7 @@ class EsimConfig:
             merchants=[m.lower() for m in raw.get("merchants") or []],
             keywords=[k.lower() for k in raw.get("keywords") or []],
             columns={k: (v or "") for k, v in (raw.get("columns") or {}).items()},
+            providers=[p for p in raw.get("providers") or [] if p.get("name") and p.get("url")],
         )
 
     def is_travel_esim(self, merchant: str, name: str) -> bool:

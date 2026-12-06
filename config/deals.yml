@@ -58,6 +58,16 @@ network_pages: true
 # and are kept out of the UK SIM-only tables above.
 travel_esim:
   merchants: ["Simbye"]        # every product from these advertisers is a travel eSIM
+  # Providers shown on the travel eSIM guide while there's no feed yet.
+  # url = your Awin tracking link; points = facts from the provider's own programme page.
+  providers:
+    - name: Simbye
+      url: https://www.awin1.com/cread.php?awinmid=107814&awinaffid=3176487
+      points:
+        - Data plans for 190+ countries and regions
+        - Unlimited-data plans in many destinations
+        - Some plans include a phone number for calls and texts
+        - Instant delivery by email and in the Simbye app
   keywords: ["travel esim"]    # or any product whose name contains one of these
   columns:                     # leave blank to read them from the product name
     destination: ""            # e.g. custom_1 if the feed has a country column

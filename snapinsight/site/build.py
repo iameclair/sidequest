@@ -81,7 +81,8 @@ class SiteBuilder:
                 self._render("esim_page.html", f"travel-esim/{g['path']}/", group=g,
                              others=[o for o in groups if o is not g][:12])
         else:
-            self._render("esim_soon.html", "travel-esim/")
+            providers = feed_cfg.esim_config().providers if feed_cfg else []
+            self._render("esim_soon.html", "travel-esim/", providers=providers)
 
         if leads_summary:
             # Small public JSON of the weekly numbers (handy for social posts / embeds).

@@ -52,4 +52,6 @@ def test_guide_when_no_esims(tmp_path):
     s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "#", "£19/month", "hello@snapinsight.co.uk")
     out = SiteBuilder(tmp_path / "site", s).build(leads_summary=None, leads_sample=[], leads_week=None,
                                                   deals=None, feed_cfg=CFG)
-    assert "stay connected abroad" in (out / "travel-esim" / "index.html").read_text()
+    page = (out / "travel-esim" / "index.html").read_text()
+    assert "stay connected abroad" in page
+    assert "awinmid=107814" in page and 'rel="sponsored nofollow noopener"' in page and "How we make money" in page

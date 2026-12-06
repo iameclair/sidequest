@@ -7,5 +7,20 @@
   <p class="lead">A travel eSIM gives you local data abroad without swapping SIMs or paying daily roaming fees. Here's how they work and what to check before you buy.</p>
   <p class="muted">Our daily-updated comparison of travel eSIMs by destination is launching soon on this page.</p>
 </section>
+{% if providers %}
+<section>
+  <h2>Where to get one</h2>
+  <div class="cards">
+    {% for p in providers %}
+    <article class="card">
+      <h3>{{ p.name }}</h3>
+      <ul>{% for point in p.points %}<li>{{ point }}</li>{% endfor %}</ul>
+      <a class="btn" href="{{ p.url }}" rel="sponsored nofollow noopener" target="_blank">Visit {{ p.name }}</a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% include "_esim_guide.html" %}
 {% endblock %}
+{% block disclosure %}{% if providers %}<p class="disclosure"><strong>How we make money:</strong> links to providers on this page are affiliate links. If you buy through one, we may earn a commission. It doesn't change the price you pay. Check plans and prices on the provider's site before you buy.</p>{% endif %}{% endblock %}
