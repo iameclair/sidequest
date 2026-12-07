@@ -30,8 +30,9 @@
     <p class="muted">Trading companies only. Share is of the {{ summary.trading | thousands }} trading companies registered{% if week %} {{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b") }}{% endif %}.</p>
   </div>
   <div class="cols">
-    <div class="scroll">{{ ranked(summary.top_sectors, summary.trading, "Sector") }}</div>
-    <div class="scroll">{{ ranked(summary.top_areas, summary.trading, "Postcode area") }}</div>
+    {% set bar_scale = [summary.top_sectors[0][1] if summary.top_sectors else 0, summary.top_areas[0][1] if summary.top_areas else 0] | max %}
+    <div class="scroll">{{ ranked(summary.top_sectors, summary.trading, "Sector", bar_scale) }}</div>
+    <div class="scroll">{{ ranked(summary.top_areas, summary.trading, "Postcode area", bar_scale) }}</div>
   </div>
 </section>
 {% endif %}

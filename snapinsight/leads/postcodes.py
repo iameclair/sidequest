@@ -13,7 +13,7 @@ AREA_NAMES: dict[str, str] = {
     "CV": "Coventry", "CW": "Crewe", "DA": "Dartford", "DD": "Dundee",
     "DE": "Derby", "DG": "Dumfries", "DH": "Durham", "DL": "Darlington",
     "DN": "Doncaster", "DT": "Dorchester", "DY": "Dudley", "E": "East London",
-    "EC": "Central London (EC)", "EH": "Edinburgh", "EN": "Enfield", "EX": "Exeter",
+    "EC": "East Central London", "EH": "Edinburgh", "EN": "Enfield", "EX": "Exeter",
     "FK": "Falkirk", "FY": "Blackpool", "G": "Glasgow", "GL": "Gloucester",
     "GU": "Guildford", "GY": "Guernsey", "HA": "Harrow", "HD": "Huddersfield",
     "HG": "Harrogate", "HP": "Hemel Hempstead", "HR": "Hereford", "HS": "Outer Hebrides",
@@ -33,7 +33,7 @@ AREA_NAMES: dict[str, str] = {
     "SS": "Southend-on-Sea", "ST": "Stoke-on-Trent", "SW": "South West London", "SY": "Shrewsbury",
     "TA": "Taunton", "TD": "Galashiels", "TF": "Telford", "TN": "Tonbridge",
     "TQ": "Torquay", "TR": "Truro", "TS": "Teesside", "TW": "Twickenham",
-    "UB": "Southall", "W": "West London", "WA": "Warrington", "WC": "Central London (WC)",
+    "UB": "Southall", "W": "West London", "WA": "Warrington", "WC": "West Central London",
     "WD": "Watford", "WF": "Wakefield", "WN": "Wigan", "WR": "Worcester",
     "WS": "Walsall", "WV": "Wolverhampton", "YO": "York", "ZE": "Shetland",
 }

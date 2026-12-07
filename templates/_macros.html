@@ -18,9 +18,11 @@
 </figure>
 {% endmacro %}
 
-{# Ranked table with an inline share bar. `base` is what the share is a percentage of. #}
-{% macro ranked(rows, base, head) %}
-{% set top = rows[0][1] if rows else 0 %}
+{# Ranked table with an inline share bar. `base` is what the share is a percentage of.
+   `scale` is the count that fills a bar completely: pass the same value to tables shown
+   side by side so equal shares get equal bars. Defaults to this table's top row. #}
+{% macro ranked(rows, base, head, scale=None) %}
+{% set top = scale or (rows[0][1] if rows else 0) %}
 <table class="ranked">
   <thead><tr><th scope="col">{{ head }}</th><th scope="col" class="num">Companies</th><th scope="col" class="num">Share</th></tr></thead>
   <tbody>
