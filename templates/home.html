@@ -1,32 +1,77 @@
 {% extends "base.html" %}
+{% from "_macros.html" import day_bars %}
 {% block content %}
-<section class="hero">
-  <h1>Fresh UK data, snapped daily.</h1>
-  <p class="lead">SnapInsight collects public and partner data every day and turns it into lists and comparisons you can actually use.</p>
+<section class="intro">
+  <div class="intro-text">
+    <p class="eyebrow">Updated {{ updated.strftime("%-d %B %Y") }}</p>
+    <h1><span class="line">New UK companies, weekly.</span> <span class="line">Phone deals, nightly.</span></h1>
+    <p class="lead">SnapInsight pulls fresh records from Companies House and from provider price feeds, then turns them into a weekly leads file for businesses and plain price comparisons for everyone else.</p>
+  </div>
+  {% if leads_summary %}
+  <aside class="figure-panel" aria-label="This week's new company figures">
+    <p class="figure-label">New UK companies, last 7 days</p>
+    <p class="figure">{{ leads_summary.total | thousands }}</p>
+    <p class="figure-sub"><strong>{{ leads_summary.trading | thousands }}</strong> trading, {{ (leads_summary.total - leads_summary.trading) | thousands }} dormant</p>
+    {% if leads_summary.by_day %}{{ day_bars(leads_summary.by_day) }}{% endif %}
+    <p class="figure-source">Source: Companies House · <a href="/leads/">Full breakdown</a></p>
+  </aside>
+  {% endif %}
 </section>
 
-<section class="cards">
-  <article class="card">
-    <h2>New company leads</h2>
-    {% if leads_summary %}
-    <p class="big">{{ leads_summary.trading | thousands }}</p>
-    <p class="muted">new trading UK companies in the last 7 days</p>
-    {% endif %}
-    <p>Every newly registered UK company, sorted by area and industry, in your inbox each Monday. Built for accountants, insurers, banks and agencies looking for new clients.</p>
-    <a class="btn" href="/leads/">See this week's preview</a>
+<section class="index" aria-label="What SnapInsight offers">
+  <article class="index-row index-row--lead">
+    <p class="index-no">01</p>
+    <div class="index-main">
+      <h2><a href="/leads/">New company leads</a></h2>
+      <p class="index-for">For accountants, insurance brokers, bank sales teams and agencies</p>
+      <p>Every company registered at Companies House in the past week, with industry, registered address and postcode area. A CSV in your inbox each Monday, ready to filter to your patch.</p>
+    </div>
+    <div class="index-data">
+      {% if leads_summary and leads_summary.top_sectors %}
+      <p class="index-data-head">Busiest sectors this week</p>
+      <ol class="mini-rank">
+        {% for name, n in leads_summary.top_sectors[:3] %}<li><span>{{ name }}</span><span class="num">{{ n | thousands }}</span></li>{% endfor %}
+      </ol>
+      {% endif %}
+      <p class="index-cta"><a class="btn" href="/leads/">See this week's preview</a> <span class="muted">{{ site.leads_price }}, cancel any time</span></p>
+    </div>
   </article>
-  <article class="card">
-    <h2>SIM-only deals</h2>
-    {% if has_deals %}
-    <p>Compare SIM-only plans by price, data and contract length, refreshed every night.</p>
-    <ul class="links">
-      {% for p in deal_pages %}<li><a href="/deals/{{ p.path }}/">{{ p.title }}</a></li>{% endfor %}
-    </ul>
-    <a class="btn" href="/deals/">Compare deals</a>
-    {% else %}
-    <p>Daily-updated SIM-only comparisons are coming soon. Meanwhile, read our guide to choosing a plan.</p>
-    <a class="btn" href="/deals/">How to choose a SIM-only deal</a>
-    {% endif %}
+
+  <article class="index-row">
+    <p class="index-no">02</p>
+    <div class="index-main">
+      <h2><a href="/deals/">SIM-only deals</a></h2>
+      <p class="index-for">For anyone in the UK with a phone they want to keep</p>
+      {% if has_deals %}
+      <p>Compare SIM-only plans by price, data and contract length, refreshed every night and listed cheapest first.</p>
+      {% else %}
+      <p>Daily-updated SIM-only comparisons are coming soon. Meanwhile, read our guide to choosing a plan.</p>
+      {% endif %}
+    </div>
+    <div class="index-data">
+      {% if has_deals %}
+      <ul class="arrow-links">
+        {% for p in deal_pages %}<li><a href="/deals/{{ p.path }}/">{{ p.title }}</a></li>{% endfor %}
+      </ul>
+      <p class="index-cta"><a class="btn btn-quiet" href="/deals/">Compare deals</a></p>
+      {% else %}
+      <p class="index-cta"><a class="btn btn-quiet" href="/deals/">How to choose a SIM-only deal</a></p>
+      {% endif %}
+    </div>
+  </article>
+
+  <article class="index-row">
+    <p class="index-no">03</p>
+    <div class="index-main">
+      <h2><a href="/travel-esim/">Travel eSIMs</a></h2>
+      <p class="index-for">For mobile data when you travel abroad</p>
+      <p>Data plans you install before you fly, compared by destination: price, data allowance and how long the plan lasts.</p>
+    </div>
+    <div class="index-data">
+      <p class="index-cta"><a class="btn btn-quiet" href="/travel-esim/">Compare travel eSIMs</a></p>
+    </div>
   </article>
 </section>
+
+<p class="small muted how-paid">Deal and eSIM pages contain affiliate links, which pay for the site. The leads file is paid for by subscription. <a href="/about/">Where our data comes from</a>.</p>
 {% endblock %}

@@ -1,63 +1,81 @@
 {% extends "base.html" %}
+{% from "_macros.html" import day_bars, ranked %}
 {% block title %}New UK company leads, updated weekly – SnapInsight{% endblock %}
 {% block description %}Every newly incorporated UK company each week, with sector, address and postcode area. CSV delivered every Monday.{% endblock %}
 {% block content %}
-<section class="hero">
-  <h1>Every new UK company, every Monday.</h1>
-  <p class="lead">A clean spreadsheet of companies registered at Companies House in the past week, with industry, registered address and postcode area. Filter it to your patch and reach new businesses before anyone else does.</p>
-  <p><a class="btn btn-big" href="{{ site.leads_checkout_url }}">Subscribe – {{ site.leads_price }}</a></p>
-  <p class="muted">Cancel any time. CSV opens in Excel and Google Sheets.</p>
+<section class="intro intro--leads">
+  <div class="intro-text">
+    <p class="eyebrow">Weekly file · Source: Companies House</p>
+    <h1>Every new UK company, every Monday.</h1>
+    <p class="lead">A clean spreadsheet of companies registered at Companies House in the past week, with industry, registered address and postcode area. Filter it to your patch and reach new businesses before anyone else does.</p>
+    <p class="cta-row"><a class="btn btn-big" href="{{ site.leads_checkout_url }}">Subscribe – {{ site.leads_price }}</a></p>
+    <p class="small muted">Cancel any time. CSV opens in Excel and Google Sheets.</p>
+  </div>
+  {% if summary %}
+  <aside class="figure-panel" aria-label="This week's totals">
+    <p class="figure-label">{% if week %}{{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b %Y") }}{% else %}This week{% endif %}</p>
+    <dl class="figure-grid">
+      <div><dt>New companies</dt><dd class="figure">{{ summary.total | thousands }}</dd></div>
+      <div><dt>Trading (not dormant)</dt><dd class="figure figure--accent">{{ summary.trading | thousands }}</dd></div>
+    </dl>
+    {% if summary.by_day %}{{ day_bars(summary.by_day) }}{% endif %}
+  </aside>
+  {% endif %}
 </section>
 
 {% if summary %}
-<section>
-  <h2>This week at a glance{% if week %} <span class="muted">({{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b %Y") }})</span>{% endif %}</h2>
-  <div class="stats">
-    <div><p class="big">{{ summary.total | thousands }}</p><p class="muted">new companies</p></div>
-    <div><p class="big">{{ summary.trading | thousands }}</p><p class="muted">trading (not dormant)</p></div>
+<section class="band">
+  <div class="section-head">
+    <h2>This week by sector and area</h2>
+    <p class="muted">Trading companies only. Share is of the {{ summary.trading | thousands }} trading companies registered{% if week %} {{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b") }}{% endif %}.</p>
   </div>
   <div class="cols">
-    <div>
-      <h3>Top sectors</h3>
-      <table><tbody>
-        {% for name, n in summary.top_sectors %}<tr><td>{{ name }}</td><td class="num">{{ n | thousands }}</td></tr>{% endfor %}
-      </tbody></table>
-    </div>
-    <div>
-      <h3>Top postcode areas</h3>
-      <table><tbody>
-        {% for name, n in summary.top_areas %}<tr><td>{{ name }}</td><td class="num">{{ n | thousands }}</td></tr>{% endfor %}
-      </tbody></table>
-    </div>
+    <div class="scroll">{{ ranked(summary.top_sectors, summary.trading, "Sector") }}</div>
+    <div class="scroll">{{ ranked(summary.top_areas, summary.trading, "Postcode area") }}</div>
   </div>
 </section>
 {% endif %}
 
 {% if sample %}
 <section>
-  <h2>Sample rows</h2>
-  <p class="muted">A handful from this week. Subscribers get every company plus full address, SIC codes and company type.</p>
-  <div class="scroll"><table>
-    <thead><tr><th>Company</th><th>Registered</th><th>Sector</th><th>Area</th></tr></thead>
+  <div class="section-head">
+    <h2>Sample rows</h2>
+    <p class="muted">A handful from this week. Subscribers get every company plus full address, SIC codes and company type.</p>
+  </div>
+  <div class="scroll"><table class="sample">
+    <thead><tr><th scope="col">Company</th><th scope="col">Registered</th><th scope="col">Sector</th><th scope="col">Area</th></tr></thead>
     <tbody>
       {% for l in sample %}
-      <tr><td><a href="{{ l.companies_house_url }}" rel="nofollow">{{ l.company_name }}</a></td>
-          <td>{{ l.incorporated_on | nicedate }}</td><td>{{ l.sector }}</td>
-          <td>{{ l.postcode_area }}{% if l.area_name %} ({{ l.area_name }}){% endif %}</td></tr>
+      <tr><td class="co"><a href="{{ l.companies_house_url }}" rel="nofollow">{{ l.company_name }}</a></td>
+          <td class="nowrap">{{ l.incorporated_on | nicedate }}</td><td>{{ l.sector }}</td>
+          <td><span class="code">{{ l.postcode_area }}</span>{% if l.area_name %} {{ l.area_name }}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table></div>
+  {% if summary and summary.total > sample | length %}
+  <p class="table-foot">+ {{ (summary.total - sample | length) | thousands }} more rows in this week's file</p>
+  {% endif %}
 </section>
 {% endif %}
 
-<section>
-  <h2>What's in the file</h2>
-  <ul>
-    <li>Company name, number and Companies House link</li>
-    <li>Date registered and company type</li>
-    <li>Industry sector and SIC codes, with dormant companies flagged</li>
-    <li>Registered office address, postcode and postcode area name</li>
-  </ul>
-  <p><a class="btn" href="{{ site.leads_checkout_url }}">Subscribe – {{ site.leads_price }}</a></p>
+<section class="file-spec">
+  <div>
+    <h2>What's in the file</h2>
+    <table class="spec">
+      <tbody>
+        <tr><th scope="row">Company</th><td>Company name, number and Companies House link</td></tr>
+        <tr><th scope="row">Registration</th><td>Date registered and company type</td></tr>
+        <tr><th scope="row">Industry</th><td>Industry sector and SIC codes, with dormant companies flagged</td></tr>
+        <tr><th scope="row">Location</th><td>Registered office address, postcode and postcode area name</td></tr>
+      </tbody>
+    </table>
+    {% if summary %}<p class="small muted">The weekly headline numbers are also published as <a href="/leads/stats.json">open JSON</a>.</p>{% endif %}
+  </div>
+  <aside class="buy">
+    <p class="buy-price">{{ site.leads_price }}</p>
+    <p>One CSV every Monday covering the previous week's registrations.</p>
+    <p><a class="btn btn-big btn-block" href="{{ site.leads_checkout_url }}">Subscribe – {{ site.leads_price }}</a></p>
+    <p class="small muted">Cancel any time. Opens in Excel and Google Sheets.</p>
+  </aside>
 </section>
 {% endblock %}
