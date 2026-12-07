@@ -27,12 +27,18 @@
 <section class="band">
   <div class="section-head">
     <h2>This week by sector and area</h2>
-    <p class="muted">Trading companies registered{% if week %} {{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b") }}{% endif %}. Sector shares are of all {{ summary.trading | thousands }}. Areas leave out the {{ summary.virtual_office | thousands }} registered at shared addresses such as formation agents and virtual offices, so they show where businesses actually are; shares are of the remaining {{ summary.local_trading | thousands }}.</p>
+    <p class="muted">Trading companies registered{% if week %} {{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b %Y") }}{% endif %}.</p>
   </div>
   <div class="cols">
     {% set bar_scale = [summary.top_sectors[0][1] if summary.top_sectors else 0, summary.top_areas[0][1] if summary.top_areas else 0] | max %}
-    <div class="scroll">{{ ranked(summary.top_sectors, summary.trading, "Sector", bar_scale) }}</div>
-    <div class="scroll">{{ ranked(summary.top_areas, summary.local_trading, "Postcode area", bar_scale) }}</div>
+    <div>
+      <div class="scroll">{{ ranked(summary.top_sectors, summary.trading, "Sector", bar_scale) }}</div>
+      <p class="table-note">Share of all {{ summary.trading | thousands }} trading companies.</p>
+    </div>
+    <div>
+      <div class="scroll">{{ ranked(summary.top_areas, summary.local_trading, "Postcode area", bar_scale) }}</div>
+      <p class="table-note">Leaves out the {{ summary.virtual_office | thousands }} registered at shared addresses (formation agents, virtual offices), so it shows where businesses actually are. Share of the remaining {{ summary.local_trading | thousands }}.</p>
+    </div>
   </div>
 </section>
 {% endif %}

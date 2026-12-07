@@ -65,9 +65,10 @@ p { margin: 0 0 16px; }
 section { margin-bottom: 56px; }
 .hero { padding: 48px 0 16px; margin-bottom: 32px; }
 .hero h1 { margin-bottom: 12px; }
-.section-head { display: grid; gap: 4px 32px; margin-bottom: 20px; }
+.section-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
+.section-head h2 { margin: 0; }
 .section-head p { margin: 0; max-width: 40em; }
-@media (min-width: 900px) { .section-head { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; } }
+.table-note { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 46em; }
 /* Full-bleed band without causing horizontal scroll */
 .band { background: var(--card); box-shadow: 0 0 0 100vmax var(--card); clip-path: inset(0 -100vmax); padding: 48px 0; }
 .prose { max-width: 720px; }
