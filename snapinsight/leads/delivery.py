@@ -102,7 +102,9 @@ Download (CSV, opens in Excel or Google Sheets):
 {link}
 
 The link works for {min(link_days, 7)} days. Filter by the postcode_area or sector
-columns to find companies in your patch.
+columns to find companies in your patch. {summary.get('virtual_office', 0):,} trading companies
+this week are registered at shared addresses (formation agents, virtual offices):
+filter likely_virtual_office = False to see only businesses at their own address.
 
 Source: Companies House, reused under the Open Government Licence.
 

@@ -152,3 +152,21 @@ def test_email_and_send():
 
     n = delivery.send_all([msg], host="h", port=587, user="u", password="p", smtp_factory=FakeSMTP)
     assert n == 1 and sent_to == ["a@x.com"]
+
+
+def test_shared_postcodes_flagged_and_left_out_of_areas():
+    agent = [_item(str(i), postcode="WC2H 9JQ") for i in range(12)]
+    local = [_item("a", postcode="RG1 2AB"), _item("b", postcode="M1 1AA")]
+    leads = export.clean(agent + local)
+    flagged = [l for l in leads if l.likely_virtual_office]
+    assert len(flagged) == 12 and flagged[0].shared_postcode_count == 12
+    s = export.summarise(leads)
+    assert s["virtual_office"] == 12 and s["local_trading"] == 2
+    assert dict(s["top_areas"]) == {"RG (Reading)": 1, "M (Manchester)": 1}
+    assert "likely_virtual_office" in export.CSV_COLUMNS
+
+
+def test_inner_london_grouped():
+    leads = export.clean([_item("1", postcode="E1 6AN"), _item("2", postcode="SW1A 1AA"), _item("3", postcode="BR1 1AA")])
+    areas = dict(export.summarise(leads)["top_areas"])
+    assert areas[export.LONDON_LABEL] == 2 and areas["BR (Bromley)"] == 1

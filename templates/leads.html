@@ -27,12 +27,12 @@
 <section class="band">
   <div class="section-head">
     <h2>This week by sector and area</h2>
-    <p class="muted">Trading companies only. Share is of the {{ summary.trading | thousands }} trading companies registered{% if week %} {{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b") }}{% endif %}.</p>
+    <p class="muted">Trading companies registered{% if week %} {{ week[0].strftime("%-d %b") }} – {{ week[1].strftime("%-d %b") }}{% endif %}. Sector shares are of all {{ summary.trading | thousands }}. Areas leave out the {{ summary.virtual_office | thousands }} registered at shared addresses such as formation agents and virtual offices, so they show where businesses actually are; shares are of the remaining {{ summary.local_trading | thousands }}.</p>
   </div>
   <div class="cols">
     {% set bar_scale = [summary.top_sectors[0][1] if summary.top_sectors else 0, summary.top_areas[0][1] if summary.top_areas else 0] | max %}
     <div class="scroll">{{ ranked(summary.top_sectors, summary.trading, "Sector", bar_scale) }}</div>
-    <div class="scroll">{{ ranked(summary.top_areas, summary.trading, "Postcode area", bar_scale) }}</div>
+    <div class="scroll">{{ ranked(summary.top_areas, summary.local_trading, "Postcode area", bar_scale) }}</div>
   </div>
 </section>
 {% endif %}
@@ -68,6 +68,7 @@
         <tr><th scope="row">Registration</th><td>Date registered and company type</td></tr>
         <tr><th scope="row">Industry</th><td>Industry sector and SIC codes, with dormant companies flagged</td></tr>
         <tr><th scope="row">Location</th><td>Registered office address, postcode and postcode area name</td></tr>
+        <tr><th scope="row">Virtual office flag</th><td>Marks companies registered at a postcode shared by 10+ new companies that week (formation agents, virtual offices), so you can filter to genuinely local businesses</td></tr>
       </tbody>
     </table>
     {% if summary %}<p class="small muted">The weekly headline numbers are also published as <a href="/leads/stats.json">open JSON</a>.</p>{% endif %}

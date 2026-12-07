@@ -43,9 +43,21 @@ class Lead:
     postcode_area: str
     area_name: str
     companies_house_url: str
+    # How many of this week's new companies share this registered postcode. A postcode used
+    # by many brand-new companies is almost always a formation agent or virtual office,
+    # not where the business actually operates.
+    shared_postcode_count: int = 1
+    likely_virtual_office: bool = False
 
 
 CSV_COLUMNS = [f.name for f in fields(Lead)]
+
+# This many new companies at one postcode in a week counts as a shared registration address.
+VIRTUAL_OFFICE_THRESHOLD = 10
+
+# Inner London postcode areas, shown as one line on the site.
+LONDON_AREAS = {"E", "EC", "N", "NW", "SE", "SW", "W", "WC"}
+LONDON_LABEL = "London (E, EC, N, NW, SE, SW, W, WC)"
 
 
 def to_lead(item: dict) -> Lead:
@@ -83,8 +95,28 @@ def clean(items: Iterable[dict]) -> list[Lead]:
             continue
         seen.add(number)
         leads.append(to_lead(item))
+    flag_shared_addresses(leads)
     leads.sort(key=lambda l: (l.incorporated_on, l.company_name), reverse=True)
     return leads
+
+
+def _postcode_key(postcode: str) -> str:
+    return postcode.replace(" ", "").upper()
+
+
+def flag_shared_addresses(leads: list[Lead], threshold: int = VIRTUAL_OFFICE_THRESHOLD) -> None:
+    counts = Counter(_postcode_key(l.postcode) for l in leads if l.postcode)
+    for lead in leads:
+        if lead.postcode:
+            lead.shared_postcode_count = counts[_postcode_key(lead.postcode)]
+            lead.likely_virtual_office = lead.shared_postcode_count >= threshold
+
+
+def area_label(area: str) -> str:
+    if area in LONDON_AREAS:
+        return LONDON_LABEL
+    name = area_name(area)
+    return f"{area} ({name})" if name else area
 
 
 def write_csv(leads: list[Lead], path: Path) -> Path:
@@ -114,16 +146,18 @@ def week_label(end: date) -> str:
 
 def summarise(leads: list[Lead], top_n: int = 10) -> dict:
     trading = [l for l in leads if not l.is_dormant]
+    # Areas count only companies at their own address, so formation agents and virtual
+    # offices don't make one postcode look like a boom town.
+    local = [l for l in trading if not l.likely_virtual_office]
     by_day = Counter(l.incorporated_on for l in leads)
     return {
         "total": len(leads),
         "trading": len(trading),
+        "virtual_office": len(trading) - len(local),
+        "local_trading": len(local),
         "by_day": sorted(by_day.items()),
         "top_sectors": Counter(l.sector for l in trading).most_common(top_n),
-        "top_areas": [
-            (f"{area} ({area_name(area)})" if area_name(area) else area, n)
-            for area, n in Counter(l.postcode_area for l in trading if l.postcode_area).most_common(top_n)
-        ],
+        "top_areas": Counter(area_label(l.postcode_area) for l in local if l.postcode_area).most_common(top_n),
     }
 
 
@@ -132,7 +166,7 @@ def sample(leads: list[Lead], n: int = 10) -> list[Lead]:
     picked: list[Lead] = []
     sectors_used: set[str] = set()
     for lead in leads:
-        if lead.is_dormant or lead.sector in sectors_used:
+        if lead.is_dormant or lead.likely_virtual_office or lead.sector in sectors_used:
             continue
         picked.append(lead)
         sectors_used.add(lead.sector)

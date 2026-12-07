@@ -54,6 +54,8 @@ def cmd_build_site(args) -> int:
         try:
             leads, week = _fetch_week(date.today(), use_sample)
             leads_summary, leads_sample = export.summarise(leads), export.sample(leads)
+            log.info("%d trading, %d at shared registration addresses; top areas: %s",
+                     leads_summary["trading"], leads_summary["virtual_office"], leads_summary["top_areas"][:5])
         except Exception as exc:  # keep the site up even if Companies House has a bad day
             log.error("Leads preview skipped: %s", exc)
     else:
