@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import xml.etree.ElementTree as ET
 from email.utils import format_datetime
@@ -36,6 +37,11 @@ def _env() -> Environment:
     env.filters["shortdate"] = lambda v: datetime.fromisoformat(v).strftime("%-d %b") if v else ""
     env.filters["nicedate"] = lambda v: datetime.fromisoformat(v).strftime("%a %-d %b") if v else ""
     return env
+
+
+# The affiliate button the agent writes into price alerts (raw HTML so it carries rel="sponsored").
+# Expired alerts drop it, like the shortcode buttons.
+DEAL_CTA_RE = re.compile(r'<p class="deal-cta">.*?</p>\s*', re.S)
 
 
 class SiteBuilder:
@@ -133,6 +139,8 @@ class SiteBuilder:
     def _article_html(self, page: Page, renderer: ShortcodeRenderer, expired: bool) -> str:
         text, blocks = renderer.expand(page.body, page.source, no_links=expired)
         html = markdown.markdown(text, extensions=["tables", "sane_lists"], output_format="html")
+        if expired:
+            html = DEAL_CTA_RE.sub("", html)
         return renderer.restore(html, blocks)
 
     def _json_ld(self, page: Page) -> str:

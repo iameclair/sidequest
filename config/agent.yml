@@ -38,3 +38,63 @@ banned_claims:
 # A page may not repeat the same deal + `event` (front matter, e.g. price_drop) as another
 # post published fewer than this many days earlier.
 repeat_window_days: 14
+
+# ---------------------------------------------------------------------------------------
+# The content agent (Phase 5). `python -m snapinsight agent` reads everything below.
+# ---------------------------------------------------------------------------------------
+
+# When does a price drop count as news? A drop counts if it is at least this many pounds OR
+# at least this percentage of the old price. A drop that makes the price the lowest in 90 days
+# always counts (needs 14+ days of history), however small, and is ranked first.
+thresholds:
+  drop_min_gbp: 1.0
+  drop_min_percent: 10
+
+# Posting caps, counted from data/published.json. At most this many new posts in one UTC day,
+# and in any rolling 7 days (today and the six days before it).
+caps:
+  max_posts_per_day: 1
+  max_posts_per_week: 4
+
+# A weekly round-up is considered on this weekday (monday ... sunday), and only if at least
+# two notable price drops happened in the last 7 days and no round-up went out in the last 6.
+roundup_weekday: monday
+
+# A price alert is marked as expiring this many days after it is published.
+price_alert_days: 14
+
+# Which post types may merge without a human. Everything is false: every post is a pull request
+# that a person reads first. (Phase 6 adds the auto-merge step; news can never be auto-published.)
+auto_publish:
+  price_alert: false
+  roundup: false
+  news: false
+
+# The AI model that writes drafts, through the Anthropic Messages API. The key comes from the
+# ANTHROPIC_API_KEY secret, never from this file.
+# NOTE: this id is the current mid-tier Sonnet id as given in the session that built this phase.
+# It could not be checked against docs.claude.com from the build environment, so confirm it
+# against https://docs.claude.com/en/docs/about-claude/models/overview before the first live run.
+model: claude-sonnet-5-5
+
+# Spend cap: the most model calls in one run. One draft plus one retry is two calls, so the
+# default of 2 allows exactly that. (The build plan's section 6 default is 1; this is 2 as the
+# owner asked, so a failed first draft can be retried.)
+max_model_calls_per_day: 2
+
+# News feeds to watch (RSS or Atom). Only add feeds you have opened and confirmed.
+# Ofcom's news page is https://www.ofcom.org.uk/news-and-updates but the build environment could
+# not confirm a real RSS address for it, so no feed is listed rather than a guessed one.
+# To add it: find the RSS link on Ofcom's site, then add its address here as a list item.
+news_feeds: []
+
+# A news item becomes a `news` post only if its headline or summary contains one of these words
+# or phrases (whole words, ignoring capitals). News posts always need human approval.
+news_keywords:
+  - price rise
+  - Ofcom
+  - Lyca
+  - Lebara
+  - Simbye
+  - roaming
+  - eSIM

@@ -1,0 +1,134 @@
+{
+ "date": "2026-12-09",
+ "deals": [
+  {
+   "contract_months": 1,
+   "data_gb": 30.0,
+   "id": "1001",
+   "merchant": "Pebble Mobile",
+   "name": "Pebble Mobile 30GB SIM Only 30 Day",
+   "network": "Pebble Mobile",
+   "price": 6.0,
+   "upfront": 0.0,
+   "url": "https://example.com/aff/1001"
+  },
+  {
+   "contract_months": 12,
+   "data_gb": "unlimited",
+   "id": "1002",
+   "merchant": "Pebble Mobile",
+   "name": "Pebble Mobile Unlimited Data SIM 12 Months",
+   "network": "Pebble Mobile",
+   "price": 15.0,
+   "upfront": 0.0,
+   "url": "https://example.com/aff/1002"
+  },
+  {
+   "contract_months": 24,
+   "data_gb": 100.0,
+   "id": "1003",
+   "merchant": "Bluebird",
+   "name": "Bluebird 100GB SIM Only 24 Months",
+   "network": "Bluebird",
+   "price": 12.5,
+   "upfront": 0.0,
+   "url": "https://example.com/aff/1003"
+  },
+  {
+   "contract_months": 1,
+   "data_gb": 8.0,
+   "id": "1004",
+   "merchant": "Bluebird",
+   "name": "Bluebird 8GB SIM Only 30 Day",
+   "network": "Bluebird",
+   "price": 5.0,
+   "upfront": 0.0,
+   "url": "https://example.com/aff/1004"
+  },
+  {
+   "contract_months": 12,
+   "data_gb": 150.0,
+   "id": "1005",
+   "merchant": "Northwind Mobile",
+   "name": "Northwind Mobile 150GB SIM 12 Months",
+   "network": "Northwind Mobile",
+   "price": 14.0,
+   "upfront": 0.0,
+   "url": "https://example.com/aff/1005"
+  },
+  {
+   "contract_months": 1,
+   "data_gb": "unlimited",
+   "id": "1006",
+   "merchant": "Northwind Mobile",
+   "name": "Northwind Mobile Unlimited SIM 30 Day",
+   "network": "Northwind Mobile",
+   "price": 18.0,
+   "upfront": 0.0,
+   "url": "https://example.com/aff/1006"
+  },
+  {
+   "contract_months": 1,
+   "data_gb": 0.5,
+   "id": "1008",
+   "merchant": "Pebble Mobile",
+   "name": "Pebble Mobile 500MB Basic SIM 1 Month",
+   "network": "Pebble Mobile",
+   "price": 3.0,
+   "upfront": 0.0,
+   "url": "https://example.com/aff/1008"
+  }
+ ],
+ "esims": [
+  {
+   "data_gb": 5.0,
+   "destination": "Spain",
+   "id": "2001",
+   "merchant": "Wanderly",
+   "name": "Spain Travel eSIM 5GB 7 days",
+   "price": 6.5,
+   "url": "https://example.com/aff/2001",
+   "validity_days": 7
+  },
+  {
+   "data_gb": 20.0,
+   "destination": "Spain",
+   "id": "2002",
+   "merchant": "Wanderly",
+   "name": "Spain Travel eSIM 20GB 30 days",
+   "price": 15.0,
+   "url": "https://example.com/aff/2002",
+   "validity_days": 30
+  },
+  {
+   "data_gb": 10.0,
+   "destination": "USA",
+   "id": "2003",
+   "merchant": "Wanderly",
+   "name": "USA Travel eSIM 10GB 15 days",
+   "price": 13.0,
+   "url": "https://example.com/aff/2003",
+   "validity_days": 15
+  },
+  {
+   "data_gb": "unlimited",
+   "destination": "USA",
+   "id": "2004",
+   "merchant": "Wanderly",
+   "name": "USA Travel eSIM Unlimited 10 days",
+   "price": 24.0,
+   "url": "https://example.com/aff/2004",
+   "validity_days": 10
+  },
+  {
+   "data_gb": 3.0,
+   "destination": "Turkey",
+   "id": "2005",
+   "merchant": "Wanderly",
+   "name": "Turkey Travel eSIM 3GB 7 days",
+   "price": 5.0,
+   "url": "https://example.com/aff/2005",
+   "validity_days": 7
+  }
+ ]
+}

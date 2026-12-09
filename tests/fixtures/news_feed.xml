@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Example regulator news (test fixture)</title>
+    <item>
+      <title>Ofcom sets out new rules on mid-contract price rises</title>
+      <link>https://example.org/news/price-rises</link>
+      <description><![CDATA[<p>Providers must show rises in <b>pounds and pence</b>.</p>]]></description>
+      <pubDate>Tue, 08 Dec 2026 09:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Lebara adds a new plan</title>
+      <link>https://example.org/news/lebara-plan</link>
+      <description>A new plan for customers.</description>
+    </item>
+    <item>
+      <title>Local football results</title>
+      <link>https://example.org/news/football</link>
+      <description>Nothing about phones. Though the word pricerise is not a match.</description>
+    </item>
+    <item>
+      <title>Roaming charges explained</title>
+      <link>not-a-url</link>
+      <description>This item has a bad link and must be dropped.</description>
+    </item>
+  </channel>
+</rss>

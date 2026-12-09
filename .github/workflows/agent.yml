@@ -1,0 +1,96 @@
+name: Content agent
+
+# Runs after the daily site build (05:17 UTC), which saves today's price snapshot to main.
+# The agent decides whether anything is worth a post, drafts it, runs the content checker, and
+# opens a pull request for a person to review. It never publishes by itself.
+on:
+  schedule:
+    - cron: "41 6 * * *"   # every day at 06:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write         # push the agent/<date>-<slug> branch
+  pull-requests: write    # open the pull request
+
+concurrency:
+  group: content-agent
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    runs-on: ubuntu-latest
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Skip cleanly when there is no API key
+        id: gate
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "### Content agent skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "The \`ANTHROPIC_API_KEY\` secret is not set, so the agent did nothing. Add it under Settings, Secrets and variables, Actions." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.gate.outputs.run == 'true'
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.run == 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+      - if: steps.gate.outputs.run == 'true'
+        run: pip install -r requirements.txt
+
+      # Writes content/posts/<slug>.md and adds the post to data/published.json when there is a
+      # draft that passed the checker. A draft the checker blocks twice writes nothing.
+      - name: Run the agent
+        id: agent
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          python -m snapinsight agent --result-out "$RUNNER_TEMP/agent-result.json" | tee "$RUNNER_TEMP/agent.log"
+          echo "status=$(jq -r .status "$RUNNER_TEMP/agent-result.json")" >> "$GITHUB_OUTPUT"
+
+      - name: Check all content, including the new draft
+        if: steps.agent.outputs.status == 'drafted'
+        run: python -m snapinsight check-content
+
+      - name: Commit the draft and open a pull request
+        if: steps.agent.outputs.status == 'drafted'
+        run: |
+          result="$RUNNER_TEMP/agent-result.json"
+          branch=$(jq -r .branch "$result")
+          title=$(jq -r .pr_title "$result")
+          jq -r .pr_body "$result" > "$RUNNER_TEMP/pr-body.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add content/posts data/published.json
+          git commit -m "$title"
+          git push --force origin "$branch"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')" ]; then
+            echo "A pull request for $branch is already open."
+          else
+            gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+          fi
+
+      - name: Job summary
+        if: always() && steps.gate.outputs.run == 'true'
+        run: |
+          result="$RUNNER_TEMP/agent-result.json"
+          {
+            echo "### Content agent"
+            if [ -f "$result" ]; then
+              echo "- Result: \`$(jq -r .status "$result")\`"
+              echo "- Editor: $(jq -r .job.reason "$result")"
+              jq -r '.reasons[]? | "- Note: " + .' "$result"
+              if [ "$(jq -r .status "$result")" = "drafted" ]; then
+                echo "- Pull request: $(jq -r .pr_title "$result") (branch \`$(jq -r .branch "$result")\`)"
+              fi
+            else
+              echo "- The agent did not finish. See the step log."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

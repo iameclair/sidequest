@@ -3,6 +3,8 @@
   python -m snapinsight build-site [--out _site] [--sample]
   python -m snapinsight snapshot [--sample] [--feed PATH] [--date YYYY-MM-DD] [--data-dir data]
   python -m snapinsight check-content [paths...] [--data-dir data] [--today YYYY-MM-DD] [--site-dir DIR]
+  python -m snapinsight agent [--dry-run] [--sample] [--today YYYY-MM-DD] [--data-dir data] [--fake-writer]
+                              [--content-dir content] [--result-out FILE] [--no-news]
 """
 
 from __future__ import annotations
@@ -155,6 +157,69 @@ def cmd_check_content(args) -> int:
     return 0
 
 
+def cmd_agent(args) -> int:
+    """Decide whether today needs a post and, if so, draft it. See snapinsight/agent/."""
+    import json
+    from datetime import date, datetime, timezone
+
+    from .agent.config import AgentConfig
+    from .agent.news import fetch_feeds
+    from .agent.pipeline import DRAFTED, run_agent
+    from .agent.writer import AnthropicClient, FakeWriter, ModelWriter
+    from .history.store import list_dates
+
+    cfg = AgentConfig.load()
+    data_dir = Path(args.data_dir or (ROOT / "sample" / "data" if args.sample else "data"))
+    content_dir = Path(args.content_dir or (SAMPLE_CONTENT_DIR if args.sample else CONTENT_DIR))
+    try:
+        if args.today:
+            today = date.fromisoformat(args.today)
+        elif args.sample and list_dates(data_dir):
+            today = date.fromisoformat(list_dates(data_dir)[-1])  # sample data is fixed in time
+        else:
+            today = datetime.now(timezone.utc).date()
+    except ValueError:
+        log.error("--today must look like 2026-12-09, got %r", args.today)
+        return 2
+
+    api_key = env("ANTHROPIC_API_KEY")
+    if args.fake_writer or (args.sample and not api_key):
+        writer = FakeWriter()
+        log.info("Using the fake writer (no model is called)")
+    elif not api_key:
+        log.error("ANTHROPIC_API_KEY is not set. Add it as a repository secret, or use --fake-writer.")
+        return 2
+    else:
+        writer = ModelWriter(AnthropicClient(api_key, cfg.model), cfg.max_model_calls_per_day)
+
+    news = [] if (args.sample or args.no_news) else fetch_feeds(cfg.news_feeds)
+    roots = [content_dir] + ([CONTENT_DIR] if content_dir != CONTENT_DIR else [])
+    result = run_agent(data_dir=data_dir, content_dir=content_dir, today=today, cfg=cfg, writer=writer,
+                       price_rises=PRICE_RISES_CONFIG, news_items=news, dry_run=args.dry_run, content_roots=roots)
+
+    if args.dry_run:
+        print("DRY RUN: nothing is written.")
+    print(f"Date: {today}")
+    print(f"Result: {result.status}")
+    print("Job:")
+    print(json.dumps(result.job.to_dict(brief=True), indent=2, ensure_ascii=False))
+    for reason in result.reasons:
+        print(f"  note: {reason}")
+    if result.facts:
+        print("Facts:")
+        print(json.dumps(result.facts, indent=2, ensure_ascii=False))
+    if result.status == DRAFTED:
+        print(f"Draft ({result.attempts} attempt(s)), passes the content checker: {result.slug}.md")
+        print(result.markdown)
+        if args.dry_run:
+            print("Would open a pull request:", result.pr_title(), "on branch", result.branch)
+        else:
+            print("Wrote", result.path, "and added it to", data_dir / "published.json")
+    if args.result_out:
+        Path(args.result_out).write_text(json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = argparse.ArgumentParser(prog="snapinsight")
@@ -180,6 +245,17 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--today", help="treat this as today, YYYY-MM-DD (default: today, UTC)")
     p.add_argument("--site-dir", help="a built site folder: internal links must exist there")
     p.set_defaults(func=cmd_check_content)
+
+    p = sub.add_parser("agent", help="the content agent: decide, draft, check (opens no pull request itself)")
+    p.add_argument("--dry-run", action="store_true", help="print the job, facts and draft; write nothing")
+    p.add_argument("--sample", action="store_true", help="use bundled sample snapshots (fake writer unless a key is set)")
+    p.add_argument("--today", help="treat this as today, YYYY-MM-DD (default: today, UTC; with --sample, the last sample day)")
+    p.add_argument("--data-dir", help="where snapshots and published.json live (default: data, or sample/data)")
+    p.add_argument("--content-dir", help="where the draft is written (default: content, or sample/content)")
+    p.add_argument("--fake-writer", action="store_true", help="never call a model; use fixed text")
+    p.add_argument("--result-out", help="write the outcome (status, branch, PR title and body) to this JSON file")
+    p.add_argument("--no-news", action="store_true", help="skip the news feeds")
+    p.set_defaults(func=cmd_agent)
 
     args = parser.parse_args(argv)
     return args.func(args)
