@@ -49,7 +49,7 @@ Until `DEALS_FEED_URL` is set, `/deals/` and `/travel-esim/` show plain buying g
 4. Travel eSIM advertisers (for example Simbye) come through the same feed. List them under `travel_esim.merchants` in `config/deals.yml` and they are kept out of the SIM-only tables and shown at `/travel-esim/`, one page per destination.
 
 ### 3. The content agent (optional, off until you add a key)
-The agent (`.github/workflows/agent.yml`, daily at 06:41 UTC, after the site build saves the day's prices) looks at what changed and, only when something is worth saying, drafts a post and opens a pull request for you to read. It never publishes on its own: `auto_publish` is false for every post type in `config/agent.yml`.
+The agent (`.github/workflows/agent.yml`, daily at 06:41 UTC, after the site build saves the day's prices) looks at what changed and, only when something is worth saying, drafts a post and opens a pull request for you to read. It does not publish on its own unless you switch auto-publish on (see below); `auto_publish` is false for every post type in `config/agent.yml`.
 
 1. Add the repository secret `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions). Without it the agent job finishes successfully and says it skipped.
 2. Settings, Actions, General, Workflow permissions: tick **Allow GitHub Actions to create and approve pull requests**. Without it the job cannot open the pull request.
@@ -57,6 +57,16 @@ The agent (`.github/workflows/agent.yml`, daily at 06:41 UTC, after the site bui
 4. Check `model` in `config/agent.yml` against Anthropic's model list, and add news feeds under `news_feeds` (none are set; see the comment in the file).
 
 What it does, in order: the editor (plain rules in `snapinsight/agent/editor.py`, no AI) picks at most one job a day; the writer sends a small facts file (never links) to the model and builds the Markdown itself; the content checker blocks any draft whose numbers, links or claims do not match the stored data; a blocked draft is retried once, then dropped with the reason in the job summary. Limits: 1 post a day, 4 a week, 2 model calls per run, no repeat for the same deal within 14 days.
+
+#### Auto-publish (leave it off for about four weeks)
+Every agent post is a pull request that you read first. Only after roughly four weeks of posts you have approved by hand should you consider switching on auto-publish, and only for the low-risk kinds.
+
+- **How it works.** When `auto_publish` is `true` for the job's post type and the content checker has passed, the workflow merges its own pull request (squash merge, through the GitHub REST API, using `GITHUB_TOKEN`). Merges made with `GITHUB_TOKEN` do not start the site workflow, so the agent job then starts it by hand (`workflow_dispatch`, which is why the job has `actions: write`). If the merge fails (for example a branch protection rule), the pull request simply stays open for you.
+- **Hard limits, in code, not config.** Only `price_alert` and `deal_expiry` can ever auto-publish (the list is `AUTO_PUBLISH_ALLOWED` in `snapinsight/agent/autopublish.py`, checked by one function, `is_auto_publish_eligible`). `roundup`, `news`, `review`, `comparison`, `guide` and anything else always wait for a person, even if `config/agent.yml` says `true`; the agent logs a warning if it does.
+- **Deal-expiry updates.** When a price alert from the last 14 days is for a deal that has since gone up in price or been removed, the agent (plain code, no AI) sets that post's `expires` to yesterday (never earlier than its `published` date) and `updated` to today, and opens a `deal_expiry` pull request. The next site build shows the "This deal has ended" notice and removes the buy button.
+- **Switching on.** In `config/agent.yml` set `auto_publish.price_alert` and/or `auto_publish.deal_expiry` to `true`. Check Settings, Actions, General allows the workflow to merge pull requests and that no branch protection rule blocks it.
+- **Daily summary.** Each run writes a job summary (the run's page in the Actions tab) saying which one it was: published, refreshed, waiting for review, blocked (with the checker's reasons), skipped (a posting cap), paused, or nothing to do.
+- **Kill switch.** Set the repository variable `AGENT_PAUSED` to `true` (Settings, Secrets and variables, Actions, Variables). The workflow then does nothing and the summary says it is paused. The command line respects the same environment variable, so `AGENT_PAUSED=true python -m snapinsight agent` also stops. Delete the variable or set it to `false` to restart.
 
 Try it locally with no key and no network: `python -m snapinsight agent --dry-run --sample`.
 
@@ -70,7 +80,7 @@ Try it locally with no key and no network: `python -m snapinsight agent --dry-ru
 snapinsight/
   deals/feed.py     feed download (CSV/gzip/zip), parsing, filters
   deals/esim.py     travel eSIM parsing, grouped by destination
-  agent/            editor rules, news watcher, writer (model + fake), pipeline
+  agent/            editor rules, news watcher, writer (model + fake), pipeline, auto-publish rules, job summary
   site/build.py     renders templates/ into _site/ plus sitemap, robots.txt, CNAME
 content/            guides/ and posts/ (Markdown with front matter; prices only by shortcode)
 snapinsight/content/ loader and shortcodes for guides and posts

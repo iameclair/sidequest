@@ -3,6 +3,7 @@
   python -m snapinsight build-site [--out _site] [--sample]
   python -m snapinsight snapshot [--sample] [--feed PATH] [--date YYYY-MM-DD] [--data-dir data]
   python -m snapinsight check-content [paths...] [--data-dir data] [--today YYYY-MM-DD] [--site-dir DIR]
+  python -m snapinsight agent-summary [--result FILE] [--merge-outcome merged|failed]
   python -m snapinsight agent [--dry-run] [--sample] [--today YYYY-MM-DD] [--data-dir data] [--fake-writer]
                               [--content-dir content] [--result-out FILE] [--no-news]
 """
@@ -164,9 +165,19 @@ def cmd_agent(args) -> int:
 
     from .agent.config import AgentConfig
     from .agent.news import fetch_feeds
-    from .agent.pipeline import DRAFTED, run_agent
+    from .agent.pipeline import DRAFTED, REFRESHED, run_agent
     from .agent.writer import AnthropicClient, FakeWriter, ModelWriter
     from .history.store import list_dates
+
+    from .agent.autopublish import agent_paused
+
+    if agent_paused():  # the kill switch, checked before anything else (also for a local run)
+        print("Result: paused")
+        print("AGENT_PAUSED is true, so the agent did nothing. Unset it to run the agent.")
+        if args.result_out:
+            Path(args.result_out).write_text(json.dumps({"status": "paused", "reasons": ["paused: AGENT_PAUSED is set to true"]},
+                                                        indent=2) + "\n", encoding="utf-8")
+        return 0
 
     cfg = AgentConfig.load()
     data_dir = Path(args.data_dir or (ROOT / "sample" / "data" if args.sample else "data"))
@@ -215,8 +226,30 @@ def cmd_agent(args) -> int:
             print("Would open a pull request:", result.pr_title(), "on branch", result.branch)
         else:
             print("Wrote", result.path, "and added it to", data_dir / "published.json")
+    if result.status == REFRESHED:
+        print(f"Deal-expiry update for {result.slug}.md, passes the content checker.")
+        if args.dry_run:
+            print("Would open a pull request:", result.pr_title(), "on branch", result.branch)
+        else:
+            print("Wrote", result.path)
+    if result.has_pr:
+        print(f"Auto-publish for {result.post_type}: {'ON, the workflow will merge it' if result.auto_publish else 'off, a person merges it'}")
     if args.result_out:
         Path(args.result_out).write_text(json.dumps(result.to_dict(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return 0
+
+
+def cmd_agent_summary(args) -> int:
+    """Print the daily job summary as Markdown (the workflow appends it to $GITHUB_STEP_SUMMARY)."""
+    import json
+
+    from .agent.autopublish import agent_paused
+    from .agent.summary import render_summary
+
+    result = None
+    if args.result and Path(args.result).is_file():
+        result = json.loads(Path(args.result).read_text(encoding="utf-8"))
+    print(render_summary(result, merge_outcome=args.merge_outcome or "", paused=agent_paused()), end="")
     return 0
 
 
@@ -256,6 +289,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--result-out", help="write the outcome (status, branch, PR title and body) to this JSON file")
     p.add_argument("--no-news", action="store_true", help="skip the news feeds")
     p.set_defaults(func=cmd_agent)
+
+    p = sub.add_parser("agent-summary", help="print the daily agent job summary (Markdown) from a result file")
+    p.add_argument("--result", help="the file written by `agent --result-out`")
+    p.add_argument("--merge-outcome", choices=["merged", "failed", ""], help="what the auto-merge step did, if it ran")
+    p.set_defaults(func=cmd_agent_summary)
 
     args = parser.parse_args(argv)
     return args.func(args)

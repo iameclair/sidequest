@@ -49,6 +49,7 @@ class Job:
     events: list[Event] = field(default_factory=list)
     news: NewsItem | None = None
     page_slug: str | None = None  # refresh_page: the post to refresh
+    capped: bool = False  # nothing, because a posting cap was reached (shown as "skipped" in the summary)
 
     def to_dict(self, brief: bool = False) -> dict:
         """`brief` leaves out the full old and new records (the facts file has what matters)."""
@@ -57,7 +58,8 @@ class Job:
             events = [{k: v for k, v in e.items() if k not in ("old", "new")} for e in events]
         return {"action": self.action, "reason": self.reason, "post_type": self.post_type,
                 "event": self.event_name, "events": events,
-                "news": self.news.to_dict() if self.news else None, "page_slug": self.page_slug}
+                "news": self.news.to_dict() if self.news else None, "page_slug": self.page_slug,
+                "capped": self.capped}
 
 
 def _day(value) -> date | None:
@@ -111,10 +113,10 @@ def choose_job(*, today: date, events: list[Event], stats: dict[str, DealStats],
                news_items: list[NewsItem] | None = None) -> Job:
     posted_today = sum(1 for _ in _recent(published, today, 1))
     if posted_today >= cfg.max_posts_per_day:
-        return Job(NOTHING, f"daily cap reached ({posted_today} of {cfg.max_posts_per_day} posts today)")
+        return Job(NOTHING, f"daily cap reached ({posted_today} of {cfg.max_posts_per_day} posts today)", capped=True)
     posted_week = sum(1 for _ in _recent(published, today, 7))
     if posted_week >= cfg.max_posts_per_week:
-        return Job(NOTHING, f"weekly cap reached ({posted_week} of {cfg.max_posts_per_week} posts in 7 days)")
+        return Job(NOTHING, f"weekly cap reached ({posted_week} of {cfg.max_posts_per_week} posts in 7 days)", capped=True)
 
     def fresh(evts: list[Event], event_name: str) -> list[Event]:
         return [e for e in rank([e for e in evts if is_notable(e, stats, cfg)], stats)
@@ -142,6 +144,8 @@ def choose_job(*, today: date, events: list[Event], stats: dict[str, DealStats],
     changed = {e.id for e in events if e.type in (PRICE_RISE, REMOVED_DEAL)}
     for entry in sorted(published, key=lambda e: str(e.get("published")), reverse=True):
         d = _day(entry.get("published"))
+        if entry.get("expired"):
+            continue  # already ended by an expiry update (the `expired` date in data/published.json)
         if (entry.get("type") == PRICE_ALERT and d and (today - d).days < cfg.price_alert_days
                 and changed & {str(i) for i in entry.get("deal_ids") or []}):
             return Job(REFRESH_PAGE, "the deal in this price alert has gone up or been removed",
