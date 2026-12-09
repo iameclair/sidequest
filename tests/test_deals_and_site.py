@@ -2,7 +2,6 @@ from pathlib import Path
 
 from snapinsight.config import SiteSettings
 from snapinsight.deals.feed import UNLIMITED, FeedConfig, apply_filters, parse_data, parse_feed, parse_months
-from snapinsight.leads import export
 from snapinsight.site.build import SiteBuilder
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,26 +47,20 @@ def test_gzipped_feed(tmp_path):
 
 def _settings():
     return SiteSettings(domain="snapinsight.co.uk", base_url="https://snapinsight.co.uk",
-                        leads_checkout_url="https://checkout.example", leads_price="£19/month",
                         contact_email="hello@snapinsight.co.uk")
 
 
 def test_site_builds_with_deals(tmp_path):
-    leads = export.clean([{"company_number": "1", "company_name": "A LTD", "date_of_creation": "2026-11-25",
-                           "sic_codes": ["62012"], "registered_office_address": {"postal_code": "RG1 1AA"}}])
-    out = SiteBuilder(tmp_path / "site", _settings()).build(
-        leads_summary=export.summarise(leads), leads_sample=export.sample(leads), leads_week=None,
-        deals=parse_feed(FEED, CFG), feed_cfg=CFG)
+    out = SiteBuilder(tmp_path / "site", _settings()).build(deals=parse_feed(FEED, CFG), feed_cfg=CFG)
     assert (out / "CNAME").read_text().strip() == "snapinsight.co.uk"
     deals_page = (out / "deals" / "unlimited-data-sim-only" / "index.html").read_text()
     assert 'rel="sponsored nofollow noopener"' in deals_page and "How we make money" in deals_page
-    assert "https://checkout.example" in (out / "leads" / "index.html").read_text()
+    assert not (out / "leads").exists()
     sitemap = (out / "sitemap.xml").read_text()
     assert "https://snapinsight.co.uk/deals/network/bluebird/" in sitemap
 
 
 def test_site_builds_without_any_data(tmp_path):
-    out = SiteBuilder(tmp_path / "site", _settings()).build(
-        leads_summary=None, leads_sample=[], leads_week=None, deals=None, feed_cfg=CFG)
+    out = SiteBuilder(tmp_path / "site", _settings()).build(deals=None, feed_cfg=CFG)
     assert "How to choose a SIM-only deal" in (out / "deals" / "index.html").read_text()
     assert (out / "index.html").exists()

@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import json
 import shutil
 
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -13,7 +12,6 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from ..config import SiteSettings
 from ..deals.esim import TravelEsim, group_by_destination
 from ..deals.feed import Deal, FeedConfig, apply_filters, slugify
-from ..leads.export import Lead
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -50,9 +48,7 @@ class SiteBuilder:
         if target.name == "index.html":
             self.urls.append(f"{self.settings.base_url}/{path}")
 
-    def build(self, *, leads_summary: dict | None, leads_sample: list[Lead],
-              leads_week: tuple[date, date] | None, deals: list[Deal] | None,
-              feed_cfg: FeedConfig | None, esims: list[TravelEsim] | None = None) -> Path:
+    def build(self, *, deals: list[Deal] | None, feed_cfg: FeedConfig | None, esims: list[TravelEsim] | None = None) -> Path:
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
@@ -60,11 +56,14 @@ class SiteBuilder:
 
         deal_pages = self._deal_pages(deals or [], feed_cfg) if deals else []
 
-        self._render("home.html", "", leads_summary=leads_summary, deal_pages=deal_pages[:6],
-                     has_deals=bool(deals))
-        self._render("leads.html", "leads/", summary=leads_summary, sample=leads_sample, week=leads_week)
+        self._render("home.html", "", deal_pages=deal_pages[:6],
+                     deal_count=len(deals or []), esim_count=len(esims or []))
         self._render("about.html", "about/")
         self._render("privacy.html", "privacy/")
+        self._render("contact.html", "contact/")
+        self._render("how_we_make_money.html", "how-we-make-money/")
+        self._render("how_we_check_prices.html", "how-we-check-prices/")
+        self._render("broadband.html", "broadband/")
 
         if deals:
             self._render("deals_index.html", "deals/", pages=deal_pages, deals=deals[:10], total=len(deals))
@@ -83,14 +82,6 @@ class SiteBuilder:
         else:
             providers = feed_cfg.esim_config().providers if feed_cfg else []
             self._render("esim_soon.html", "travel-esim/", providers=providers)
-
-        if leads_summary:
-            # Small public JSON of the weekly numbers (handy for social posts / embeds).
-            (self.out / "leads" / "stats.json").write_text(json.dumps({
-                "week_start": leads_week[0].isoformat() if leads_week else None,
-                "week_end": leads_week[1].isoformat() if leads_week else None,
-                **leads_summary,
-            }, indent=2))
 
         self._write_seo_files()
         return self.out
