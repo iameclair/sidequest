@@ -1,0 +1,17 @@
+# Test-only fixture. These values are made up and never shipped.
+providers:
+  - name: Testco
+    yearly_rise_gbp: 1.50
+    applies_month: 4
+    rolling_30_day_exempt: true
+    source_url: https://example.com/testco-terms
+    checked_on: 2026-12-01
+  - name: Oldco
+    yearly_rise_gbp: 2.00
+    applies_month: 4
+    rolling_30_day_exempt: false
+    source_url: https://example.com/oldco-terms
+    checked_on: 2026-01-01
+  - name: Broken
+    yearly_rise_gbp:
+    applies_month:
