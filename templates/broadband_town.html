@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Broadband in {{ town.name }} – SnapInsight{% endblock %}
+{% block description %}What Ofcom's figures say about broadband in {{ town.name }}, and which of our partner providers name {{ town.name }} on their own coverage pages. Check the exact address with the provider.{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="crumbs"><a href="/broadband/">Broadband</a> ›</p>
+  <h1>Broadband in {{ town.name }}</h1>
+  <p class="lead">What can you get in {{ town.name }}? Here is what Ofcom's published figures say about the area, and which providers name {{ town.name }} on their own coverage pages. Whether you can order depends on the exact address, so always check with the provider.</p>
+</section>
+
+{% if town.area %}
+{% set a = town.area %}
+<section>
+  <h2>How good is broadband in the area?</h2>
+  <dl class="figure-grid">
+    {% if a.gigabit_pct is not none %}
+    <div><dt>of homes and businesses can get gigabit-capable broadband</dt><dd class="figure">{{ a.gigabit_pct | pct }}</dd></div>
+    {% endif %}
+    {% if a.full_fibre_pct is not none %}
+    <div><dt>can get full fibre, where the fibre cable runs all the way to the home</dt><dd class="figure">{{ a.full_fibre_pct | pct }}</dd></div>
+    {% endif %}
+  </dl>
+  <p class="table-note">These are area-wide figures for {{ a.local_authority }}, from <a href="{{ a.source_url }}" rel="noopener" target="_blank">{{ a.dataset }}</a> (data from {{ a.snapshot_date }}). They are Ofcom's estimates for the whole area, not a promise for any one street or home. "Gigabit-capable" means the network is built to carry gigabit speeds.</p>
+  <p class="small muted">{{ a.attribution }} Licence: {{ a.licence }}.</p>
+</section>
+{% endif %}
+
+{% if town.providers %}
+<section>
+  <h2>Providers that name {{ town.name }} on their own site</h2>
+  <p>We list a provider here only when its own coverage page names {{ town.name }}. That does not mean every address is covered: check yours with the provider first.</p>
+  {% for tp in town.providers %}
+  <div class="card town-provider">
+    <h3>{{ tp.provider.name }}</h3>
+    <p>
+      <a href="{{ tp.coverage.source_url }}" rel="noopener" target="_blank">{{ tp.provider.name }}'s coverage page</a> names {{ tp.coverage.town }} (we read it on {{ tp.coverage.checked_on.isoformat() | shortdate }}).
+      {% if tp.provider.address_checker_url %}<a href="{{ tp.provider.address_checker_url }}" rel="noopener" target="_blank">Check your exact address with {{ tp.provider.name }}</a>.{% endif %}
+    </p>
+    {% if tp.cheapest %}
+    <p class="muted">Cheapest package we list from {{ tp.provider.name }}. Check at your address before you buy.</p>
+    {% with deals=[tp.cheapest] %}{% include "_broadband_table.html" %}{% endwith %}
+    <p class="small"><a href="/broadband/provider/{{ tp.provider.slug }}/">All {{ tp.provider.name }} packages</a></p>
+    {% else %}
+    <p class="muted">We do not have a confirmed package from {{ tp.provider.name }} to show yet.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+<section class="prose">
+  <h2>Check your own address</h2>
+  <p>Broadband depends on the exact address, not just the town. <a href="https://checker.ofcom.org.uk/" rel="noopener" target="_blank">Ofcom's checker</a> shows what is offered at a postcode, and each provider has its own address checker. Do that before you order.</p>
+  <p><a href="/broadband/">Back to all broadband deals</a></p>
+</section>
+{% endblock %}
+{% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

@@ -1,4 +1,5 @@
-# Yearly price rises written into UK mobile contracts.
+# Yearly price rises written into UK mobile and broadband contracts. Broadband providers go in the
+# same list (name as in config/broadband.yml), so broadband tables get a true-cost total too.
 #
 # Since January 2025 providers must state any in-contract rise in pounds and
 # pence when you sign up, so each entry here is a published fact that can be

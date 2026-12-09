@@ -19,7 +19,7 @@ class BrokenFeedError(Exception):
 @dataclass
 class Event:
     type: str
-    kind: str  # "deals" or "esims"
+    kind: str  # "deals", "esims" or "broadband"
     id: str
     name: str
     old_price: float | None
@@ -38,7 +38,7 @@ class Event:
 
 
 def diff_items(old: Snapshot, new: Snapshot, kind: str = "deals") -> list[Event]:
-    """Events for one kind of item ("deals" or "esims"), in a stable order."""
+    """Events for one kind of item ("deals", "esims" or "broadband"), in a stable order."""
     before, after = old.by_id(kind), new.by_id(kind)
     events: list[Event] = []
     for item_id in sorted(after, key=str):
@@ -60,7 +60,7 @@ def diff_items(old: Snapshot, new: Snapshot, kind: str = "deals") -> list[Event]
 
 
 def diff_snapshots(old: Snapshot, new: Snapshot) -> list[Event]:
-    return diff_items(old, new, "deals") + diff_items(old, new, "esims")
+    return diff_items(old, new, "deals") + diff_items(old, new, "esims") + diff_items(old, new, "broadband")
 
 
 def check_feed_sane(old: Snapshot | None, new: Snapshot) -> None:
@@ -70,6 +70,10 @@ def check_feed_sane(old: Snapshot | None, new: Snapshot) -> None:
     each kind (SIM-only deals, travel eSIMs) is checked on its own: if it had items yesterday
     and today has fewer than half of them, reject. Checking separately stops a healthy
     section hiding a collapsed one.
+
+    Broadband is not checked this way. It comes from a hand-kept file, not a feed, so it cannot
+    suffer a feed outage; its entries simply drop out together when they go stale (120 days), and
+    that must not stop the SIM snapshot from being saved.
     """
     if not new.deals and not new.esims:
         raise BrokenFeedError("Today's feed has no deals and no eSIMs at all. Snapshot not saved.")

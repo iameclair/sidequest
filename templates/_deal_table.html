@@ -1,3 +1,4 @@
+{% from "_cells.html" import price_cell, total_cell %}
 <div class="scroll"><table class="deals">
   <thead><tr><th>Plan</th><th>Network</th><th>Data</th><th>Contract</th><th class="num">Per month</th><th class="num">Total over contract</th>{% if not no_links %}<th></th>{% endif %}</tr></thead>
   <tbody>
@@ -7,20 +8,8 @@
       <td>{{ d.network }}</td>
       <td>{{ d.data_label }}</td>
       <td>{{ d.contract_label }}</td>
-      <td class="num"><strong>{{ d.price | gbp }}</strong>{% if d.upfront %}<br><span class="muted">+{{ d.upfront | gbp }} upfront</span>{% endif %}
-        {% set b = badges.get(d.id) %}
-        {% if b and b.lowest_in_90_days %}<br><span class="price-low">Lowest in 90 days</span>{% endif %}
-        {% if b and b.was_price %}<br><span class="muted">Was {{ b.was_price | gbp }} on {{ b.was_date | shortdate }}</span>{% endif %}</td>
-      <td class="num total-cell">
-        {% set c = costs.get(d.id) %}
-        {% if c and c.status == "confirmed" %}
-        <strong>{{ c.total | gbp }}</strong><br><span class="muted">over {{ c.months }} months{% if c.rises %}, incl. {{ c.rises }} price rise{{ "s" if c.rises > 1 }}{% endif %}</span>
-        {% elif c and c.status == "rolling" %}
-        <strong>{{ c.total | gbp }}</strong><br><span class="muted">{{ c.note }}{% if not c.exempt %}. <a href="/how-we-check-prices/#price-rises">Why?</a>{% endif %}</span>
-        {% else %}
-        <span class="muted">Price rise not confirmed</span><br><a href="/how-we-check-prices/#price-rises">Why?</a>
-        {% endif %}
-      </td>
+      <td class="num">{{ price_cell(d) }}</td>
+      <td class="num total-cell">{{ total_cell(d) }}</td>
       {% if not no_links %}<td><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>{% endif %}
     </tr>
     {% endfor %}

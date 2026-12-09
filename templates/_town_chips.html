@@ -1,0 +1,8 @@
+{% if towns %}
+<section>
+  <h2>Broadband in your town</h2>
+  <ul class="chips">
+    {% for t in towns %}<li><a href="/broadband/{{ t.slug }}/">{{ t.name }}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}

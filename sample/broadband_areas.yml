@@ -1,0 +1,20 @@
+# SAMPLE DATA for `--sample` builds and tests only. The towns, the numbers and the web address
+# are made up. This is NOT Ofcom data and it is never read by the live build.
+areas:
+  - town: Sampleton
+    local_authority: Sampleton Borough (fictional)
+    gigabit_pct: 61
+    full_fibre_pct: 47
+    dataset: Sample dataset (fictional, not Ofcom data)
+    snapshot_date: January 2026
+    source_url: https://example.com/sample-ofcom-data
+    licence: Open Government Licence v3.0
+    attribution: "Sample attribution line (fictional): contains made-up figures for testing."
+  - town: Dataville
+    local_authority: Dataville Council (fictional)
+    gigabit_pct: 12
+    dataset: Sample dataset (fictional, not Ofcom data)
+    snapshot_date: January 2026
+    source_url: https://example.com/sample-ofcom-data
+    licence: Open Government Licence v3.0
+    attribution: "Sample attribution line (fictional): contains made-up figures for testing."

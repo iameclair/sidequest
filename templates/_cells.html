@@ -1,0 +1,19 @@
+{# Table cells shared by the SIM-only and broadband tables. Both read the price-history badges and
+   the total-over-contract figures from the page-wide `badges` and `costs` (keyed by deal id). #}
+{% macro price_cell(d) %}
+<strong>{{ d.price | gbp }}</strong>{% if d.upfront %}<br><span class="muted">+{{ d.upfront | gbp }} upfront</span>{% endif %}
+{% set b = badges.get(d.id) %}
+{% if b and b.lowest_in_90_days %}<br><span class="price-low">Lowest in 90 days</span>{% endif %}
+{% if b and b.was_price %}<br><span class="muted">Was {{ b.was_price | gbp }} on {{ b.was_date | shortdate }}</span>{% endif %}
+{% endmacro %}
+
+{% macro total_cell(d) %}
+{% set c = costs.get(d.id) %}
+{% if c and c.status == "confirmed" %}
+<strong>{{ c.total | gbp }}</strong><br><span class="muted">over {{ c.months }} months{% if c.rises %}, incl. {{ c.rises }} price rise{{ "s" if c.rises > 1 }}{% endif %}</span>
+{% elif c and c.status == "rolling" %}
+<strong>{{ c.total | gbp }}</strong><br><span class="muted">{{ c.note }}{% if not c.exempt %}. <a href="/how-we-check-prices/#price-rises">Why?</a>{% endif %}</span>
+{% else %}
+<span class="muted">Price rise not confirmed</span><br><a href="/how-we-check-prices/#price-rises">Why?</a>
+{% endif %}
+{% endmacro %}

@@ -1,0 +1,16 @@
+{% from "_cells.html" import price_cell, total_cell %}
+<div class="scroll"><table class="deals broadband-table">
+  <thead><tr><th>Package</th><th>Speed</th><th>Contract</th><th class="num">Per month</th><th class="num">Total over contract</th>{% if not no_links %}<th></th>{% endif %}</tr></thead>
+  <tbody>
+    {% for d in deals %}
+    <tr>
+      <td><strong>{{ d.package }}</strong><br><span class="muted">{{ d.provider }} · {{ d.technology | capitalize }}</span><br><span class="muted">Checked {{ d.checked_on.isoformat() | shortdate }} on <a href="{{ d.source_url }}" rel="noopener" target="_blank">the provider's site</a></span></td>
+      <td>{{ d.download_label }} down<br><span class="muted">{{ d.upload_label }} up</span></td>
+      <td>{{ d.contract_label }}</td>
+      <td class="num">{{ price_cell(d) }}</td>
+      <td class="num total-cell">{{ total_cell(d) }}</td>
+      {% if not no_links %}<td><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>{% endif %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table></div>
