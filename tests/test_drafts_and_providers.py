@@ -227,3 +227,28 @@ def test_provider_fact_renders_inline_in_a_built_guide(tmp_path):
     html = (site / "guides" / "live" / "index.html").read_text()
     assert "SNAPSHORTCODE" not in html and "Uses the Example network" in html
     assert "Roaming: <span class=\"provider-fact not-confirmed\">" in html
+
+
+# ---- the shipped Phase 8 drafts and owner's notes -----------------------------------------------
+def test_shipped_guides_are_all_drafts_so_the_live_build_has_none():
+    shipped = sorted((ROOT / "content" / "guides").glob("*.md"))
+    shipped = [p for p in shipped if p.name.lower() != "readme.md"]
+    assert len(shipped) == 15
+    assert load_content(ROOT / "content").guides == []
+    preview = load_content(ROOT / "content", include_drafts=True)
+    assert len(preview.guides) == 15 and all(g.draft and g.author == "SnapInsight team" for g in preview.guides)
+
+
+def test_shipped_drafts_pass_the_checker():
+    fails = Checker(data_dir=ROOT / "data", today=TODAY, settings=Settings.load()).check_paths(
+        [ROOT / "content" / "guides"])
+    assert fails == []
+
+
+def test_owner_notes_in_html_comments_never_reach_the_page_or_the_checker(tmp_path):
+    root = make_content(tmp_path)
+    body = "Visible words.\n\n<!-- OWNER NOTE: it is always the best, see https://evil.example.com/x -->\n\nMore."
+    (root / "guides" / "live.md").write_text(page("Live guide", "live", body=body))
+    html = (build(tmp_path, root, include_drafts=False) / "guides" / "live" / "index.html").read_text()
+    assert "Visible words." in html and "OWNER NOTE" not in html and "evil.example.com" not in html
+    assert checker(tmp_path, root).check_paths([root / "guides"]) == []

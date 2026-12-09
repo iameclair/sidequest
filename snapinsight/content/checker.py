@@ -90,12 +90,14 @@ def _same_entry(entry: dict, page: Page) -> bool:
 
 # ---- text helpers --------------------------------------------------------------------------
 _SHORTCODE = re.compile(r"\{\{.*?\}\}", re.S)
+_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _MD_LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^)]*[\"'])?\s*\)")
 _RAW_URL = re.compile(r"https?://[^\s)>\]\"']+")
 
 
 def prose(body: str) -> str:
-    return _SHORTCODE.sub(" ", body)
+    """The text a visitor can read: no shortcodes (live data) and no HTML comments (owner's notes)."""
+    return _SHORTCODE.sub(" ", _COMMENT.sub(" ", body))
 
 
 def extract_links(body: str) -> list[str]:

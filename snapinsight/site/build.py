@@ -41,6 +41,7 @@ def _env() -> Environment:
 
 # The affiliate button the agent writes into price alerts (raw HTML so it carries rel="sponsored").
 # Expired alerts drop it, like the shortcode buttons.
+HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 DEAL_CTA_RE = re.compile(r'<p class="deal-cta">.*?</p>\s*', re.S)
 
 
@@ -139,7 +140,9 @@ class SiteBuilder:
         return out
 
     def _article_html(self, page: Page, renderer: ShortcodeRenderer, expired: bool) -> str:
-        text, blocks = renderer.expand(page.body, page.source, no_links=expired)
+        # HTML comments hold the owner's notes in drafts: never send them to visitors, not even in the page source.
+        body = HTML_COMMENT_RE.sub("", page.body)
+        text, blocks = renderer.expand(body, page.source, no_links=expired)
         html = markdown.markdown(text, extensions=["tables", "sane_lists"], output_format="html")
         if expired:
             html = DEAL_CTA_RE.sub("", html)
