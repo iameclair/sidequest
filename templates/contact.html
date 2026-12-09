@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Contact – SnapInsight{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Contact</h1>
+  <p class="lead">Spotted a wrong price, a broken link or something unclear? Tell us.</p>
+</section>
+<section class="prose">
+  <p>Email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.</p>
+  <p>If you are reporting a price, include the page address and the price you saw on the provider's site, so we can check it against the provider's feed.</p>
+  <p>For how we are paid, see <a href="/how-we-make-money/">how we make money</a>. For how prices are checked, see <a href="/how-we-check-prices/">how we check prices</a>.</p>
+</section>
+{% endblock %}

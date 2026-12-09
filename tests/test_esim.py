@@ -40,18 +40,16 @@ def test_grouping_and_pages(tmp_path):
     spain = next(g for g in groups if g["name"] == "Spain")
     assert spain["from_price"] == 6.5 and spain["esims"][0].price == 6.5
     assert any(e.data_gb == UNLIMITED for e in esims)
-    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "#", "£19/month", "hello@snapinsight.co.uk")
-    out = SiteBuilder(tmp_path / "site", s).build(leads_summary=None, leads_sample=[], leads_week=None,
-                                                  deals=parse_feed(FEED, CFG), feed_cfg=CFG, esims=esims)
+    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "hello@snapinsight.co.uk")
+    out = SiteBuilder(tmp_path / "site", s).build(deals=parse_feed(FEED, CFG), feed_cfg=CFG, esims=esims)
     page = (out / "travel-esim" / "spain" / "index.html").read_text()
     assert "Travel eSIMs for Spain" in page and 'rel="sponsored nofollow noopener"' in page
     assert "https://snapinsight.co.uk/travel-esim/usa/" in (out / "sitemap.xml").read_text()
 
 
 def test_guide_when_no_esims(tmp_path):
-    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "#", "£19/month", "hello@snapinsight.co.uk")
-    out = SiteBuilder(tmp_path / "site", s).build(leads_summary=None, leads_sample=[], leads_week=None,
-                                                  deals=None, feed_cfg=CFG)
+    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "hello@snapinsight.co.uk")
+    out = SiteBuilder(tmp_path / "site", s).build(deals=None, feed_cfg=CFG)
     page = (out / "travel-esim" / "index.html").read_text()
     assert "stay connected abroad" in page
     assert "awinmid=107814" in page and 'rel="sponsored nofollow noopener"' in page and "How we make money" in page

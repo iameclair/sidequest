@@ -22,8 +22,6 @@ def require(name: str) -> str:
 class SiteSettings:
     domain: str
     base_url: str
-    leads_checkout_url: str
-    leads_price: str
     contact_email: str
 
     @classmethod
@@ -32,43 +30,5 @@ class SiteSettings:
         return cls(
             domain=domain,
             base_url=f"https://{domain}",
-            leads_checkout_url=env("LEADS_CHECKOUT_URL", "#"),
-            leads_price=env("LEADS_PRICE", "£19/month"),
             contact_email=env("CONTACT_EMAIL", f"hello@{domain}"),
-        )
-
-
-@dataclass
-class DeliverySettings:
-    stripe_secret_key: str
-    stripe_price_ids: set[str]
-    s3_endpoint: str
-    s3_region: str
-    s3_bucket: str
-    s3_access_key_id: str
-    s3_secret_access_key: str
-    smtp_host: str
-    smtp_port: int
-    smtp_user: str
-    smtp_password: str
-    mail_from: str
-    link_days: int
-
-    @classmethod
-    def load(cls) -> "DeliverySettings":
-        prices = {v.strip() for v in env("STRIPE_PRICE_IDS").split(",") if v.strip()}
-        return cls(
-            stripe_secret_key=require("STRIPE_SECRET_KEY"),
-            stripe_price_ids=prices,
-            s3_endpoint=env("S3_ENDPOINT"),  # blank = AWS S3; set for Cloudflare R2 etc.
-            s3_region=env("S3_REGION", "auto"),
-            s3_bucket=require("S3_BUCKET"),
-            s3_access_key_id=require("S3_ACCESS_KEY_ID"),
-            s3_secret_access_key=require("S3_SECRET_ACCESS_KEY"),
-            smtp_host=require("SMTP_HOST"),
-            smtp_port=int(env("SMTP_PORT", "587")),
-            smtp_user=require("SMTP_USER"),
-            smtp_password=require("SMTP_PASSWORD"),
-            mail_from=require("MAIL_FROM"),
-            link_days=int(env("DOWNLOAD_LINK_DAYS", "7")),
         )

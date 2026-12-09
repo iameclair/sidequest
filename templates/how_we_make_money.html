@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}How we make money – SnapInsight{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>How we make money</h1>
+  <p class="lead">SnapInsight is free to use. We earn a commission when you buy through some of our links.</p>
+</section>
+<section class="prose">
+  <h2>Affiliate links</h2>
+  <p>Many buttons and links to providers on this site are affiliate links, run through the Awin affiliate network. If you click one and then buy a plan, the provider may pay us a commission.</p>
+  <h2>What it does not change</h2>
+  <ul>
+    <li><strong>The price you pay.</strong> Commission comes from the provider, not from you. You pay the same as if you went to the provider directly.</li>
+    <li><strong>The order of the list.</strong> Deals are sorted by price, cheapest first. They are not sorted by how much commission we would earn.</li>
+  </ul>
+  <h2>How the links are marked</h2>
+  <p>Every affiliate link carries <code>rel="sponsored"</code> in its code, which tells search engines it is a paid link. Pages with affiliate links also show a short note saying so.</p>
+  <h2>Not every provider pays us</h2>
+  <p>We can only list deals that come through the affiliate programmes we have joined. That means some providers may be missing from our lists. Always check the final price on the provider's own site before you buy.</p>
+  <p>Questions? Email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.</p>
+</section>
+{% endblock %}

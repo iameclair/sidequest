@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}How we check prices – SnapInsight{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>How we check prices</h1>
+  <p class="lead">Every price on SnapInsight comes from a provider's own product feed, and we check it every day.</p>
+</section>
+<section class="prose">
+  <h2>Daily checks</h2>
+  <p>Each day we download the latest product feeds from providers through the Awin affiliate network and rebuild the site from them. The "last updated" time in the footer of every page shows when that last happened.</p>
+  <h2>Checked before publishing</h2>
+  <p>Every price we publish is checked against the provider's feed before it goes live. We do not type prices in by hand.</p>
+  <h2>AI assistance</h2>
+  <p>Some of our written drafts, such as guides, are written with the help of AI. Prices and deal details are not made up by AI: they come from the feed and are checked against it.</p>
+  <h2>When we can't confirm something</h2>
+  <p>If we cannot confirm a detail, such as a price rise during a contract, we say so on the page instead of guessing.</p>
+  <h2>Spotted a mistake?</h2>
+  <p>Prices can change between our daily checks, so always confirm the final price on the provider's site. If you see a mistake, <a href="/contact/">tell us</a>.</p>
+</section>
+{% endblock %}

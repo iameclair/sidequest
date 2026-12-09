@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}SnapInsight – UK data snapshots{% endblock %}</title>
-  <meta name="description" content="{% block description %}Fresh UK data, updated automatically: new company leads and SIM-only deal comparisons.{% endblock %}">
+  <title>{% block title %}SnapInsight – UK SIM-only, travel eSIM and broadband deals{% endblock %}</title>
+  <meta name="description" content="{% block description %}SnapInsight compares UK SIM-only, travel eSIM and broadband deals, with prices checked every day.{% endblock %}">
   <link rel="canonical" href="{{ canonical }}">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
@@ -19,9 +19,9 @@
     <div class="wrap nav">
       <a class="brand" href="/"><img src="/static/brand/logo-mark.svg" alt="" width="32" height="32"><span class="brand-word">Snap<span>Insight</span></span></a>
       <nav aria-label="Main">
-        <a href="/leads/"{% if "/leads/" in canonical %} aria-current="page"{% endif %}>Company leads</a>
         <a href="/deals/"{% if "/deals/" in canonical %} aria-current="page"{% endif %}>SIM-only deals</a>
         <a href="/travel-esim/"{% if "/travel-esim/" in canonical %} aria-current="page"{% endif %}>Travel eSIMs</a>
+        <a href="/broadband/"{% if "/broadband/" in canonical %} aria-current="page"{% endif %}>Broadband</a>
         <a href="/about/"{% if "/about/" in canonical %} aria-current="page"{% endif %}>About</a>
       </nav>
     </div>
@@ -35,20 +35,22 @@
       <div class="foot-grid">
         <div>
           <p class="foot-brand">Snap<span>Insight</span></p>
-          <p>UK data snapshots, rebuilt automatically.<br>Last updated <time datetime="{{ updated.isoformat() }}">{{ updated.strftime("%-d %B %Y, %H:%M") }} UTC</time>.</p>
+          <p>UK SIM-only, travel eSIM and broadband deals.<br>Last updated <time datetime="{{ updated.isoformat() }}">{{ updated.strftime("%-d %B %Y, %H:%M") }} UTC</time>.</p>
         </div>
         <ul class="foot-links">
-          <li><a href="/leads/">New company leads</a></li>
           <li><a href="/deals/">SIM-only deals</a></li>
           <li><a href="/travel-esim/">Travel eSIMs</a></li>
+          <li><a href="/broadband/">Broadband</a></li>
+          <li><a href="/about/">About</a></li>
         </ul>
         <ul class="foot-links">
-          <li><a href="/about/">About</a></li>
+          <li><a href="/contact/">Contact</a></li>
+          <li><a href="/how-we-make-money/">How we make money</a></li>
+          <li><a href="/how-we-check-prices/">How we check prices</a></li>
           <li><a href="/privacy/">Privacy</a></li>
-          <li><a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a></li>
         </ul>
       </div>
-      <p class="foot-licence">Company data from Companies House, reused under the Open Government Licence v3.0.</p>
+      <p class="foot-licence">Some links on this site are affiliate links. <a href="/how-we-make-money/">How we make money</a>.</p>
     </div>
   </footer>
 </body>

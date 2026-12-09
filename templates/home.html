@@ -1,59 +1,40 @@
 {% extends "base.html" %}
-{% from "_macros.html" import day_bars %}
 {% block content %}
 <section class="intro">
   <div class="intro-text">
     <p class="eyebrow">Updated {{ updated.strftime("%-d %B %Y") }}</p>
-    <h1><span class="line">New UK companies, weekly.</span> <span class="line">Phone deals, nightly.</span></h1>
-    <p class="lead">SnapInsight pulls fresh records from Companies House and from provider price feeds, then turns them into a weekly leads file for businesses and plain price comparisons for everyone else.</p>
+    <h1>SnapInsight compares UK SIM-only, travel eSIM and broadband deals.</h1>
+    <p class="lead">We check prices from each provider's feed every day and list deals cheapest first. A SIM-only deal is a plan with calls, texts and data but no new phone. A travel eSIM is a data plan you install on your phone before a trip abroad.</p>
   </div>
-  {% if leads_summary %}
-  <aside class="figure-panel" aria-label="This week's new company figures">
-    <p class="figure-label">New UK companies, last 7 days</p>
-    <p class="figure">{{ leads_summary.total | thousands }}</p>
-    <p class="figure-sub"><strong>{{ leads_summary.trading | thousands }}</strong> trading, {{ (leads_summary.total - leads_summary.trading) | thousands }} dormant</p>
-    {% if leads_summary.by_day %}{{ day_bars(leads_summary.by_day) }}{% endif %}
-    <p class="figure-source">Source: Companies House · <a href="/leads/">Full breakdown</a></p>
+  {% if deal_count or esim_count %}
+  <aside class="figure-panel" aria-label="What we compare today">
+    <p class="figure-label">Compared today</p>
+    <ul class="figure-list">
+      <li><span>SIM-only deals</span><span class="figure num">{{ deal_count | thousands }}</span></li>
+      <li><span>Travel eSIMs</span><span class="figure num">{{ esim_count | thousands }}</span></li>
+    </ul>
+    <p class="figure-source">Source: provider product feeds via Awin · <a href="/how-we-check-prices/">How we check prices</a></p>
   </aside>
   {% endif %}
 </section>
 
-<section class="index" aria-label="What SnapInsight offers">
-  <article class="index-row index-row--lead">
-    <p class="index-no">01</p>
-    <div class="index-main">
-      <h2><a href="/leads/">New company leads</a></h2>
-      <p class="index-for">For accountants, insurance brokers, bank sales teams and agencies</p>
-      <p>Every company registered at Companies House in the past week, with industry, registered address and postcode area. A CSV in your inbox each Monday, ready to filter to your patch.</p>
-    </div>
-    <div class="index-data">
-      {% if leads_summary and leads_summary.top_sectors %}
-      <p class="index-data-head">Busiest sectors this week</p>
-      <ol class="mini-rank">
-        {% for name, n in leads_summary.top_sectors[:3] %}<li><span>{{ name }}</span><span class="num">{{ n | thousands }}</span></li>{% endfor %}
-      </ol>
-      {% endif %}
-      <p class="index-cta"><a class="btn" href="/leads/">See this week's preview</a> <span class="muted">{{ site.leads_price }}, cancel any time</span></p>
-    </div>
-  </article>
-
+<section class="index" aria-label="What SnapInsight compares">
   <article class="index-row">
-    <p class="index-no">02</p>
     <div class="index-main">
       <h2><a href="/deals/">SIM-only deals</a></h2>
       <p class="index-for">For anyone in the UK with a phone they want to keep</p>
-      {% if has_deals %}
-      <p>Compare SIM-only plans by price, data and contract length, refreshed every night and listed cheapest first.</p>
+      {% if deal_count %}
+      <p>Compare SIM-only plans by price, data and contract length, listed cheapest first.</p>
       {% else %}
-      <p>Daily-updated SIM-only comparisons are coming soon. Meanwhile, read our guide to choosing a plan.</p>
+      <p>Our SIM-only comparison is coming soon. Meanwhile, read our guide to choosing a plan.</p>
       {% endif %}
     </div>
     <div class="index-data">
-      {% if has_deals %}
+      {% if deal_count %}
       <ul class="arrow-links">
         {% for p in deal_pages %}<li><a href="/deals/{{ p.path }}/">{{ p.title }}</a></li>{% endfor %}
       </ul>
-      <p class="index-cta"><a class="btn btn-quiet" href="/deals/">Compare deals</a></p>
+      <p class="index-cta"><a class="btn" href="/deals/">Compare SIM-only deals</a></p>
       {% else %}
       <p class="index-cta"><a class="btn btn-quiet" href="/deals/">How to choose a SIM-only deal</a></p>
       {% endif %}
@@ -61,17 +42,27 @@
   </article>
 
   <article class="index-row">
-    <p class="index-no">03</p>
     <div class="index-main">
       <h2><a href="/travel-esim/">Travel eSIMs</a></h2>
       <p class="index-for">For mobile data when you travel abroad</p>
       <p>Data plans you install before you fly, compared by destination: price, data allowance and how long the plan lasts.</p>
     </div>
     <div class="index-data">
-      <p class="index-cta"><a class="btn btn-quiet" href="/travel-esim/">Compare travel eSIMs</a></p>
+      <p class="index-cta"><a class="btn" href="/travel-esim/">Compare travel eSIMs</a></p>
+    </div>
+  </article>
+
+  <article class="index-row">
+    <div class="index-main">
+      <h2><a href="/broadband/">Broadband</a> <span class="soon-tag">Coming soon</span></h2>
+      <p class="index-for">For home internet</p>
+      <p>We are not comparing broadband deals yet. When we start, we will say so here.</p>
+    </div>
+    <div class="index-data">
+      <p class="index-cta"><a class="btn btn-quiet" href="/broadband/">About broadband</a></p>
     </div>
   </article>
 </section>
 
-<p class="small muted how-paid">Deal and eSIM pages contain affiliate links, which pay for the site. The leads file is paid for by subscription. <a href="/about/">Where our data comes from</a>.</p>
+<p class="small muted how-paid">Deal pages contain affiliate links, which pay for the site. They never change the price you pay or the order of the list. <a href="/how-we-make-money/">How we make money</a> · <a href="/how-we-check-prices/">How we check prices</a></p>
 {% endblock %}
