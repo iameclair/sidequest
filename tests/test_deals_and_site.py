@@ -74,3 +74,14 @@ def test_sim_provider_boxes_on_deals_guide_without_feed(tmp_path):
     page = (out / "deals" / "index.html").read_text()
     assert "awinmid=128157" in page and "awinmid=30681" in page
     assert 'rel="sponsored nofollow noopener"' in page and "How we make money" in page
+
+
+def test_chattr_and_fastr_boxes_without_feed(tmp_path):
+    from snapinsight.config import SiteSettings
+    from snapinsight.site.build import SiteBuilder
+    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "hello@snapinsight.co.uk")
+    out = SiteBuilder(tmp_path / "site", s).build(deals=None, feed_cfg=CFG)
+    assert "awinmid=115559" in (out / "deals" / "index.html").read_text()
+    bb = (out / "broadband" / "index.html").read_text()
+    assert "awinmid=131511" in bb and 'rel="sponsored nofollow noopener"' in bb and "How we make money" in bb
+    assert "available at your address" not in bb.lower()

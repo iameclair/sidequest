@@ -55,6 +55,7 @@ class FeedConfig:
     pages: list[dict] = field(default_factory=list)
     network_pages: bool = True
     sim_providers: list = field(default_factory=list)
+    broadband_providers: list = field(default_factory=list)
     travel_esim: dict = field(default_factory=dict)
 
     def esim_config(self):
@@ -72,6 +73,7 @@ class FeedConfig:
             network_pages=bool(raw.get("network_pages", True)),
             travel_esim=raw.get("travel_esim") or {},
             sim_providers=[p for p in raw.get("sim_providers") or [] if p.get("name") and p.get("url")],
+            broadband_providers=[p for p in raw.get("broadband_providers") or [] if p.get("name") and p.get("url")],
         )
 
 

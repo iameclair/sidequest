@@ -69,6 +69,16 @@ sim_providers:
   - name: Lebara Mobile
     url: https://www.awin1.com/cread.php?awinmid=30681&awinaffid=3176487
     points: []
+  - name: Chattr
+    url: https://www.awin1.com/cread.php?awinmid=115559&awinaffid=3176487
+    points: []
+
+# Broadband providers shown on /broadband/ while there are no confirmed broadband deals.
+# Never say a provider is available at an address: the box sends people to its own checker.
+broadband_providers:
+  - name: Fastr
+    url: https://www.awin1.com/cread.php?awinmid=131511&awinaffid=3176487
+    points: []
 
 travel_esim:
   merchants: ["Simbye"]        # every product from these advertisers is a travel eSIM

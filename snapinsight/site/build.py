@@ -110,7 +110,7 @@ class SiteBuilder:
         self._render("contact.html", "contact/", lastmod=None)
         self._render("how_we_make_money.html", "how-we-make-money/", lastmod=None)
         self._render("how_we_check_prices.html", "how-we-check-prices/", lastmod=None)
-        broadband_urls = self._broadband_pages(broadband or BroadbandData())
+        broadband_urls = self._broadband_pages(broadband or BroadbandData(), feed_cfg)
         self._render("true_cost_tool.html", "tools/true-cost/", lastmod=None)
 
         if deals:
@@ -214,7 +214,7 @@ class SiteBuilder:
                      start=wc.window_start.isoformat() if wc else "", end=wc.today.isoformat() if wc else "")
 
     # -- broadband ---------------------------------------------------------------
-    def _broadband_pages(self, bb: BroadbandData) -> dict[str, str]:
+    def _broadband_pages(self, bb: BroadbandData, feed_cfg: FeedConfig | None = None) -> dict[str, str]:
         """/broadband/ always exists ("coming soon" while there are no confirmed deals). The other pages
         are made only when there is real data for them. Returns {url: title} for the pages made."""
         groups = bb.provider_groups()
@@ -222,7 +222,7 @@ class SiteBuilder:
         town_links = [{"slug": t.slug, "name": t.name} for t in towns]
         urls: dict[str, str] = {}
         self._render("broadband.html", "broadband/", lastmod=True if bb.deals else None, bb=bb, groups=groups,
-                     towns=town_links)
+                     towns=town_links, providers=(feed_cfg.broadband_providers if feed_cfg and not bb.deals else []))
         if bb.deals:
             urls["/broadband/"] = "All broadband deals"
             specs = []
