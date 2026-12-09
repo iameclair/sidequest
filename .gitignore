@@ -5,3 +5,5 @@ _site/
 out/
 .env
 .venv/
+# local runs of `snapshot` must not be committed; the workflow force-adds the real ones
+data/snapshots/

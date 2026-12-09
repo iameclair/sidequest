@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # lets the job commit data/ (price snapshots) back to main
   pages: write
   id-token: write
 
@@ -19,16 +19,37 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      DEALS_FEED_URL: ${{ secrets.DEALS_FEED_URL }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # a real branch (not a detached commit) so the snapshot commit can be pushed
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      # Skipped when there is no feed secret. If the broken-feed guard trips, this step fails
+      # the job before anything is committed.
+      - name: Save today's price snapshot
+        if: env.DEALS_FEED_URL != ''
+        run: python -m snapinsight snapshot
+      - name: Commit snapshots to main
+        if: env.DEALS_FEED_URL != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f data
+          if git diff --cached --quiet; then
+            echo "No snapshot changes to commit"
+          else
+            git commit -m "Add price snapshot for $(date -u +%F)"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - name: Build site
         env:
-          DEALS_FEED_URL: ${{ secrets.DEALS_FEED_URL }}
           SITE_DOMAIN: ${{ vars.SITE_DOMAIN }}
           CONTACT_EMAIL: ${{ vars.CONTACT_EMAIL }}
         run: python -m snapinsight build-site --out _site
