@@ -85,3 +85,20 @@ def test_chattr_and_fastr_boxes_without_feed(tmp_path):
     bb = (out / "broadband" / "index.html").read_text()
     assert "awinmid=131511" in bb and 'rel="sponsored nofollow noopener"' in bb and "How we make money" in bb
     assert "available at your address" not in bb.lower()
+
+
+def test_partner_logo_shown_when_set_and_name_otherwise(tmp_path):
+    from snapinsight.config import SiteSettings
+    from snapinsight.site.build import SiteBuilder
+    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "hello@snapinsight.co.uk")
+    out = SiteBuilder(tmp_path / "site", s).build(deals=None, feed_cfg=CFG)
+    page = (out / "deals" / "index.html").read_text()
+    # Chattr has an official logo: shown as an image with the brand name as its alt text.
+    assert 'src="/static/brand/partners/chattr.png" alt="Chattr"' in page
+    assert (out / "static" / "brand" / "partners" / "chattr.png").exists()
+    # Lyca has no logo yet: its card shows the name as plain text.
+    assert '<h3 class="partner-name">Lyca Mobile</h3>' in page
+    # Every logo path in the config points at a real file.
+    root = Path(__file__).resolve().parent.parent
+    for path in CFG.partner_logos().values():
+        assert (root / path).is_file(), path

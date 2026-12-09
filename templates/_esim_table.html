@@ -1,3 +1,4 @@
+{% import "_partner.html" as partner with context %}
 {% from "_cells.html" import badge_list, table_key %}
 {% set tb = table_badges("esim", esims) %}
 <div class="scroll scroll-table"><table class="deals" role="table">
@@ -6,7 +7,7 @@
     {% for e in esims %}
     <tr role="row">
       {% if show_destination %}<td role="cell" data-label="Destination"><span class="v">{{ e.destination }}</span></td>{% endif %}
-      <th scope="row" role="rowheader" class="plan" data-label="Plan"><span class="plan-name">{{ e.name }}</span><span class="sub">{{ e.merchant }}</span></th>
+      <th scope="row" role="rowheader" class="plan" data-label="Plan"><span class="plan-name">{{ e.name }}</span><span class="sub">{{ partner.row_name(e.merchant) }}</span></th>
       <td role="cell" data-label="Data"><span class="v">{{ e.data_label }}</span></td>
       <td role="cell" data-label="Valid for"><span class="v">{{ e.validity_label }}</span></td>
       <td role="cell" class="num price-cell" data-label="Price"><span class="price">{{ e.price | gbp }}</span>{{ badge_list(tb.get(e.id, [])) }}</td>

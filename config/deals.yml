@@ -59,6 +59,8 @@ network_pages: true
 # SIM-only providers shown on the /deals/ guide while there's no feed yet (the box disappears
 # once the feed has deals). url = your Awin tracking link; points = only what the provider says
 # on its own Awin programme page, or leave the list empty. Never put prices here.
+# Optional `logo:` on any provider below = path to its official logo (from its Awin creative section),
+# saved under static/brand/partners/. Without one, the card shows the provider's name.
 sim_providers:
   - name: Lyca Mobile
     url: https://www.awin1.com/cread.php?awinmid=128157&awinaffid=3176487
@@ -71,6 +73,7 @@ sim_providers:
     points: []
   - name: Chattr
     url: https://www.awin1.com/cread.php?awinmid=115559&awinaffid=3176487
+    logo: static/brand/partners/chattr.png   # official logo from Chattr's Awin creative section
     points: []
 
 # Broadband providers shown on /broadband/ while there are no confirmed broadband deals.

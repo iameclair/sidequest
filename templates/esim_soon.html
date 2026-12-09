@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Travel eSIMs explained: how to stay connected abroad – SnapInsight{% endblock %}
 {% block description %}How travel eSIMs work, how they compare with roaming, and how to set one up before your trip. Daily-updated comparison launching soon.{% endblock %}
+{% import "_partner.html" as partner with context %}
 {% block content %}
 <section class="hero">
   <h1>Travel eSIMs: stay connected abroad for less</h1>
@@ -13,7 +14,7 @@
   <div class="cards">
     {% for p in providers %}
     <article class="card">
-      <h3>{{ p.name }}</h3>
+      {{ partner.card_title(p.name) }}
       <ul>{% for point in p.points %}<li>{{ point }}</li>{% endfor %}</ul>
       <a class="btn" href="{{ p.url }}" rel="sponsored nofollow noopener" target="_blank">Visit {{ p.name }}</a>
     </article>

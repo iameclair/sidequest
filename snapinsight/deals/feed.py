@@ -58,6 +58,15 @@ class FeedConfig:
     broadband_providers: list = field(default_factory=list)
     travel_esim: dict = field(default_factory=dict)
 
+    def partner_logos(self) -> dict:
+        """Lowercase provider name -> logo path (under static/) for every provider entry that has one.
+
+        Logos are the official files each brand supplies on Awin; a provider without one shows its name.
+        """
+        entries = [*self.sim_providers, *self.broadband_providers, *(self.travel_esim.get("providers") or [])]
+        return {str(e["name"]).strip().lower(): str(e["logo"]).strip()
+                for e in entries if e.get("name") and e.get("logo")}
+
     def esim_config(self):
         from .esim import EsimConfig  # local import: esim.py imports this module
         return EsimConfig.from_raw(self.travel_esim)

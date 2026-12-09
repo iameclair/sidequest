@@ -323,3 +323,8 @@ table.changes td[data-label="Date"] { white-space: nowrap; }
 /* Secondary table label such as "Symmetrical": quiet text, never the data-badge colour (see brand.md) */
 table.deals .sub.sym { color: var(--ink-2); font-weight: 600; }
 @media (max-width: 600px) { table.deals td .v .sub.sym { display: block; margin-left: 0; } }
+
+/* Provider logos: official files only, same height for every brand, never recoloured or stretched. */
+.partner-name { display: flex; align-items: center; min-height: 32px; }
+.partner-logo { display: block; height: 32px; width: auto; max-width: 160px; object-fit: contain; }
+.partner-logo--row { display: inline-block; height: 16px; max-width: 80px; vertical-align: -3px; }

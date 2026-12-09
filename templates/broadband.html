@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{% if bb and bb.deals %}Compare broadband deals, cheapest first{% else %}Broadband deals: coming soon{% endif %} – SnapInsight{% endblock %}
 {% block description %}{% if bb and bb.deals %}Compare {{ bb.deals | length }} broadband deals from {{ groups | length }} provider{{ "s" if groups | length > 1 }} by monthly price, speed and contract length, with the total cost over the contract.{% else %}SnapInsight is not comparing broadband deals yet. This page will change when we start.{% endif %}{% endblock %}
+{% import "_partner.html" as partner with context %}
 {% block content %}
 {% if bb and bb.deals %}
 <section class="hero">
@@ -37,7 +38,7 @@
   <div class="cards">
     {% for p in providers %}
     <article class="card">
-      <h3>{{ p.name }}</h3>
+      {{ partner.card_title(p.name) }}
       {% if p.points %}<ul>{% for point in p.points %}<li>{{ point }}</li>{% endfor %}</ul>{% endif %}
       <p class="muted">Broadband depends on your exact address. Check whether {{ p.name }} can connect you, and see its packages and prices, on its own site.</p>
       <a class="btn" href="{{ p.url }}" rel="sponsored nofollow noopener" target="_blank">Visit {{ p.name }}</a>

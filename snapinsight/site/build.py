@@ -96,6 +96,8 @@ class SiteBuilder:
         self._posts = content.posts
         self.env.globals["has_guides"] = bool(content.guides)
         self.env.globals["has_news"] = bool(content.posts)
+        logos = feed_cfg.partner_logos() if feed_cfg else {}
+        self.env.globals["partner_logo"] = lambda name: logos.get(str(name or "").strip().lower())
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
