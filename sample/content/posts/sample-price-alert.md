@@ -8,7 +8,9 @@ updated: 2026-12-08
 expires: 2099-12-31
 related:
   - Bluebird
-facts: []
+event: price_drop
+facts:
+  - {deal: "1003", snapshot: "2026-12-08"}
 ---
 This is sample content used to test the site build.
 

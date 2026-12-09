@@ -4,9 +4,11 @@ Layout: <root>/guides/*.md are evergreen guides (served at /guides/<slug>/);
 <root>/posts/*.md are dated posts of every type (served at /news/<slug>/).
 
 Front matter keys: title, slug, description, type, published, updated, author,
-targets_search, expires (required for price_alert), facts (a list; the content
-checker in phase 4 reads it, this loader only passes it through), related
-(deal page paths such as /deals/network/lebara/, or network names).
+targets_search, expires (required for price_alert), facts (a list of
+{deal, snapshot, kind?}; the content checker reads it, this loader only passes it through),
+event (what happened, e.g. price_drop; the checker uses it to stop repeat posts; required for
+price_alert), source_url (required for news), related (deal page paths such as
+/deals/network/lebara/, or network names).
 """
 
 from __future__ import annotations
@@ -47,6 +49,8 @@ class Page:
     facts: list = field(default_factory=list)
     related: list[str] = field(default_factory=list)
     source: str = ""
+    event: str = ""
+    source_url: str = ""
 
     @property
     def path(self) -> str:
@@ -125,7 +129,8 @@ def load_page(path: Path, kind: str) -> Page:
                 type=ptype, published=published, updated=updated,
                 author=str(meta.get("author") or DEFAULT_AUTHOR),
                 body=body.strip() + "\n", targets_search=str(meta.get("targets_search") or ""),
-                expires=expires, facts=facts, related=[str(r) for r in related], source=source)
+                expires=expires, facts=facts, related=[str(r) for r in related], source=source,
+                event=str(meta.get("event") or ""), source_url=str(meta.get("source_url") or ""))
 
 
 def load_content(root: Path) -> ContentSet:

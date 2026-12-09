@@ -1,0 +1,40 @@
+# Settings for the content agent and the content checker.
+#
+# `python -m snapinsight check-content` reads this file. Phase 5 (the agent itself)
+# adds more keys here (thresholds, caps, auto_publish, model, news feeds); the checker
+# ignores keys it does not know, so adding keys never breaks it.
+
+# Outbound links in guides and posts may only go to these domains (a subdomain such as
+# www.ofcom.org.uk also matches). Affiliate links are allowed separately: they must be
+# the exact link stored in the snapshot record the page cites under `facts`.
+# Add provider and regulator sites only.
+link_allowlist:
+  - ofcom.org.uk
+  - gov.uk
+  - citizensadvice.org.uk
+  - lycamobile.co.uk
+  - lebara.co.uk
+  - simbye.com
+
+# Absolute claims we cannot prove. Matched case-insensitively as whole phrases:
+# "always" is caught, but "always-on" and "alwaysfree" are not (a letter, digit,
+# underscore or hyphen next to the phrase means it is part of a longer word).
+# Checked in the title, description and body (shortcode output is not text we wrote).
+banned_claims:
+  - cheapest in the uk
+  - cheapest in britain
+  - best network
+  - best in the uk
+  - number one
+  - guaranteed
+  - guarantee
+  - always
+  - never goes up
+  - never go up
+  - lowest price ever
+  - unbeatable
+  - risk-free
+
+# A page may not repeat the same deal + `event` (front matter, e.g. price_drop) as another
+# post published fewer than this many days earlier.
+repeat_window_days: 14
