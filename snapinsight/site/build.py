@@ -31,11 +31,13 @@ def _env() -> Environment:
 
 
 class SiteBuilder:
-    def __init__(self, out_dir: Path, settings: SiteSettings, badges: dict | None = None):
+    def __init__(self, out_dir: Path, settings: SiteSettings, badges: dict | None = None,
+                 costs: dict | None = None):
         self.out = out_dir
         self.settings = settings
         self.env = _env()
         self.env.globals["badges"] = badges or {}  # deal id -> price-history stats
+        self.env.globals["costs"] = costs or {}  # deal id -> TrueCost
         self.urls: list[str] = []
         self.updated = datetime.now(timezone.utc)
 
@@ -66,6 +68,7 @@ class SiteBuilder:
         self._render("how_we_make_money.html", "how-we-make-money/")
         self._render("how_we_check_prices.html", "how-we-check-prices/")
         self._render("broadband.html", "broadband/")
+        self._render("true_cost_tool.html", "tools/true-cost/")
 
         if deals:
             self._render("deals_index.html", "deals/", pages=deal_pages, deals=deals[:10], total=len(deals))

@@ -16,6 +16,7 @@ from .config import SiteSettings, env
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_FEED = ROOT / "sample" / "deals_feed_sample.csv"
 DEALS_CONFIG = ROOT / "config" / "deals.yml"
+PRICE_RISES_CONFIG = ROOT / "config" / "price_rises.yml"
 
 log = logging.getLogger("snapinsight")
 
@@ -53,7 +54,17 @@ def cmd_build_site(args) -> int:
         if badges:
             log.info("Price history badges for %d deals", len(badges))
 
-    out = SiteBuilder(Path(args.out), settings, badges=badges).build(
+    costs = {}
+    if deals:
+        from datetime import datetime, timezone
+        from .pricing.true_cost import find_entry, load_price_rises, total_contract_cost
+        today = datetime.now(timezone.utc).date()
+        rises = load_price_rises(PRICE_RISES_CONFIG)
+        costs = {d.id: total_contract_cost(d, today, find_entry(d, rises), today) for d in deals}
+        log.info("True cost confirmed for %d of %d deals (%d price rise entries loaded)",
+                 sum(1 for c in costs.values() if c.status == "confirmed"), len(deals), len(rises))
+
+    out = SiteBuilder(Path(args.out), settings, badges=badges, costs=costs).build(
         deals=deals, feed_cfg=feed_cfg, esims=esims)
     log.info("Site written to %s", out)
     return 0

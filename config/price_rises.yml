@@ -1,0 +1,49 @@
+# Yearly price rises written into UK mobile contracts.
+#
+# Since January 2025 providers must state any in-contract rise in pounds and
+# pence when you sign up, so each entry here is a published fact that can be
+# looked up in the provider's own terms. A human fills this file in. Nothing
+# is guessed: a provider with no entry is shown on the site as
+# "Price rise not confirmed".
+#
+# Fields for each entry under `providers`:
+#   name                   Provider name exactly as it appears in the feed's
+#                          merchant or network column (case does not matter).
+#   yearly_rise_gbp        The rise in pounds added to the monthly price each
+#                          year, e.g. 1.50. Use 0 only if the provider's terms
+#                          say the price is fixed for the whole contract.
+#   applies_month          Month number the rise starts from (4 = April).
+#   rolling_30_day_exempt  true if the provider's terms say 30-day / rolling
+#                          plans are not hit by the rise, otherwise false.
+#   source_url             Page on the provider's own site that states the rise.
+#   checked_on             Date you read that page (YYYY-MM-DD). Entries older
+#                          than 120 days are treated as unconfirmed.
+#
+# Example only. This is a made-up shape to copy from, it is NOT loaded because
+# it is commented out and the numbers are not real:
+#
+#   - name: Example Mobile
+#     yearly_rise_gbp: 1.00
+#     applies_month: 4
+#     rolling_30_day_exempt: true
+#     source_url: https://example.com/price-rise-terms
+#     checked_on: 2026-01-01
+#
+# Placeholders for the approved partners. Fill in from each provider's terms,
+# then uncomment:
+#
+#   - name: Lyca Mobile
+#     yearly_rise_gbp:
+#     applies_month:
+#     rolling_30_day_exempt:
+#     source_url:
+#     checked_on:
+#
+#   - name: Lebara Mobile
+#     yearly_rise_gbp:
+#     applies_month:
+#     rolling_30_day_exempt:
+#     source_url:
+#     checked_on:
+
+providers: []

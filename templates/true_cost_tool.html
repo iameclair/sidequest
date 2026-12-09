@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}True cost calculator: what a SIM deal costs over the contract – SnapInsight{% endblock %}
+{% block description %}Add up what a SIM-only plan really costs over the whole contract, including a yearly price rise. Free calculator, nothing is stored.{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>True cost calculator</h1>
+  <p class="lead">The monthly price is not what you pay. Enter a plan's details to see the total over the whole contract, including any yearly price rise.</p>
+</section>
+<section class="prose">
+  <noscript>
+    <p><strong>This calculator needs JavaScript.</strong> Without it, here is the sum to do by hand: monthly price multiplied by the number of months, plus any upfront cost, plus the yearly rise multiplied by the number of months you pay after each rise starts. A rise starting in month 5 of a 24-month contract, for example, is paid for 20 months.</p>
+  </noscript>
+  <form id="calc" class="calc" novalidate>
+    <div>
+      <label for="price">Monthly price in £ <span class="hint">As advertised, e.g. 10.00</span></label>
+      <input id="price" name="price" type="number" inputmode="decimal" min="0" step="0.01" required>
+    </div>
+    <div>
+      <label for="months">Contract length in months <span class="hint">Use 1 for a 30-day plan</span></label>
+      <input id="months" name="months" type="number" inputmode="numeric" min="1" max="60" step="1" value="24" required>
+    </div>
+    <div>
+      <label for="rise">Yearly price rise in £ <span class="hint">The pounds-and-pence figure the provider states at sign-up. Enter 0 if there is none.</span></label>
+      <input id="rise" name="rise" type="number" inputmode="decimal" min="0" step="0.01" value="0" required>
+    </div>
+    <div>
+      <label for="rise-month">Month the rise applies</label>
+      <select id="rise-month" name="rise-month"></select>
+    </div>
+    <div>
+      <label for="start-month">Month you start the contract</label>
+      <select id="start-month" name="start-month"></select>
+    </div>
+    <div>
+      <label for="upfront">Upfront cost in £ <span class="hint">Optional, e.g. a SIM or activation fee</span></label>
+      <input id="upfront" name="upfront" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+    </div>
+  </form>
+  <div id="result" class="calc-result" role="status" aria-live="polite">
+    <p>Fill in the monthly price to see your total.</p>
+  </div>
+  <h2>How it works</h2>
+  <p>A rise starts from the month you choose and is added to your monthly price every year after your start month. A rise in the month you sign up is not counted, because the price you sign up at already includes it. Rises stack, so a 24-month contract can cross two of them.</p>
+  <p>Not sure of the rise? Look for it in the provider's own terms. See <a href="/how-we-check-prices/#price-rises">how we check prices</a> for why we sometimes say "price rise not confirmed".</p>
+</section>
+<script>
+(function () {
+  var names = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var form = document.getElementById("calc");
+  var out = document.getElementById("result");
+  var riseMonth = document.getElementById("rise-month");
+  var startMonth = document.getElementById("start-month");
+  names.forEach(function (n, i) {
+    riseMonth.add(new Option(n, i + 1));
+    startMonth.add(new Option(n, i + 1));
+  });
+  riseMonth.value = "4";
+  startMonth.value = String(new Date().getMonth() + 1);
+
+  function money(v) { return "£" + v.toFixed(2).replace(/\.00$/, ""); }
+  function num(id) { var v = parseFloat(document.getElementById(id).value); return isNaN(v) ? NaN : v; }
+
+  function calc() {
+    var price = num("price"), months = Math.round(num("months")), rise = num("rise"), upfront = num("upfront") || 0;
+    if (isNaN(price) || price < 0 || isNaN(months) || months < 1 || isNaN(rise) || rise < 0) {
+      out.innerHTML = "<p>Fill in the monthly price and contract length to see your total.</p>";
+      return;
+    }
+    var start = parseInt(startMonth.value, 10), at = parseInt(riseMonth.value, 10);
+    var rises = 0, riseMonths = 0, i, m;
+    for (i = 0; i < months; i++) {
+      m = (start - 1 + i) % 12 + 1;
+      if (i > 0 && m === at) rises++;
+      riseMonths += rises;
+    }
+    var extra = Math.round(rise * riseMonths * 100) / 100;
+    var base = Math.round(price * months * 100) / 100;
+    var total = Math.round((upfront + base + extra) * 100) / 100;
+    var html = '<p class="figure">' + money(total) + "</p><ul>";
+    html += "<li>" + money(price) + " a month for " + months + " month" + (months === 1 ? "" : "s") + ": " + money(base) + "</li>";
+    if (upfront > 0) html += "<li>Upfront cost: " + money(upfront) + "</li>";
+    html += "<li>" + (rises === 0 ? "No price rise falls inside this contract" :
+      rises + " price rise" + (rises === 1 ? "" : "s") + " of " + money(rise) + " a month (" + names[at - 1] + "): " + money(extra) + " extra") + "</li>";
+    html += "</ul>";
+    out.innerHTML = html;
+  }
+  form.addEventListener("input", calc);
+  form.addEventListener("change", calc);
+  form.addEventListener("submit", function (e) { e.preventDefault(); calc(); });
+  calc();
+})();
+</script>
+{% endblock %}
