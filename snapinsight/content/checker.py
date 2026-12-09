@@ -3,7 +3,7 @@
     python -m snapinsight check-content [paths...] [--data-dir data] [--today YYYY-MM-DD] [--site-dir DIR]
 
 Every problem is a `Failure(path, rule, reason)`, printed as "path: rule: reason".
-Rules: front-matter, facts, numbers, links, claims, disclosure, expires, event, duplicate,
+Rules: front-matter, shortcode, facts, numbers, links, claims, disclosure, expires, event, duplicate,
 repeat, news-source, news-quote. See docs/build-plan.md (phase 4) and config/agent.yml.
 
 Interpretations worth knowing:
@@ -37,6 +37,7 @@ from ..history.store import load_snapshot
 from ..pricing.true_cost import load_price_rises
 from .facts import FactSet, build_factset, load_fact_records, unsupported_numbers
 from .loader import ContentError, Page, load_page, split_front_matter
+from .shortcodes import _ALLOWED, _CALL_RE, _parse_args
 
 ROOT = Path(__file__).resolve().parents[2]
 REQUIRE_FACTS = {"price_alert", "roundup", "review", "comparison"}
@@ -89,12 +90,14 @@ def _same_entry(entry: dict, page: Page) -> bool:
 
 # ---- text helpers --------------------------------------------------------------------------
 _SHORTCODE = re.compile(r"\{\{.*?\}\}", re.S)
+_COMMENT = re.compile(r"<!--.*?-->", re.S)
 _MD_LINK = re.compile(r"\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+[\"'][^)]*[\"'])?\s*\)")
 _RAW_URL = re.compile(r"https?://[^\s)>\]\"']+")
 
 
 def prose(body: str) -> str:
-    return _SHORTCODE.sub(" ", body)
+    """The text a visitor can read: no shortcodes (live data) and no HTML comments (owner's notes)."""
+    return _SHORTCODE.sub(" ", _COMMENT.sub(" ", body))
 
 
 def extract_links(body: str) -> list[str]:
@@ -210,6 +213,16 @@ class Checker:
             return fails, None
         if page.expires and page.expires < page.published:
             fail("expires", "'expires' is earlier than 'published'")
+
+        # shortcodes: a typo here would otherwise only show up when the site is built
+        for m in _CALL_RE.finditer(page.body):
+            if m.group(1) not in _ALLOWED:
+                fail("shortcode", f"unknown shortcode {m.group(1)}()")
+                continue
+            try:
+                _parse_args(m.group(1), m.group(2), name)
+            except ContentError as exc:
+                fail("shortcode", str(exc).removeprefix(name + ": "))
 
         # facts
         fs = FactSet()

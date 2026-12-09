@@ -9,7 +9,7 @@
 <section>
   <ul class="entry-list">
     {% for g in guides %}
-    <li><h2><a href="/{{ g.path }}">{{ g.title }}</a></h2>
+    <li><h2><a href="/{{ g.path }}">{{ g.title }}</a>{% if g.draft %} <span class="muted small">(draft)</span>{% endif %}</h2>
       <p>{{ g.description }}</p>
       <p class="muted small">Last updated {{ g.updated.strftime("%-d %B %Y") }}</p></li>
     {% endfor %}

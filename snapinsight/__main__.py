@@ -1,6 +1,6 @@
 """Command line entry point.
 
-  python -m snapinsight build-site [--out _site] [--sample]
+  python -m snapinsight build-site [--out _site] [--sample] [--include-drafts]
   python -m snapinsight snapshot [--sample] [--feed PATH] [--date YYYY-MM-DD] [--data-dir data]
   python -m snapinsight check-content [paths...] [--data-dir data] [--today YYYY-MM-DD] [--site-dir DIR]
   python -m snapinsight agent-summary [--result FILE] [--merge-outcome merged|failed]
@@ -23,6 +23,7 @@ CONTENT_DIR = ROOT / "content"
 SAMPLE_CONTENT_DIR = ROOT / "sample" / "content"
 DEALS_CONFIG = ROOT / "config" / "deals.yml"
 PRICE_RISES_CONFIG = ROOT / "config" / "price_rises.yml"
+PROVIDERS_CONFIG = ROOT / "config" / "providers.yml"
 
 log = logging.getLogger("snapinsight")
 
@@ -71,10 +72,22 @@ def cmd_build_site(args) -> int:
                  sum(1 for c in costs.values() if c.status == "confirmed"), len(deals), len(rises))
 
     from .content import load_content
-    content = load_content(SAMPLE_CONTENT_DIR if use_sample else CONTENT_DIR)
-    log.info("Loaded %d guides and %d posts", len(content.guides), len(content.posts))
+    # Drafts (`draft: true`) are left out unless --include-drafts is given, which is for local
+    # preview only. A sample preview also reads content/ so the real drafts can be looked at.
+    include_drafts = args.include_drafts
+    roots = [SAMPLE_CONTENT_DIR] if use_sample else [CONTENT_DIR]
+    if use_sample and include_drafts:
+        roots.append(CONTENT_DIR)
+    content = load_content(roots, include_drafts=include_drafts)
+    drafts = sum(1 for p in content.pages if p.draft)
+    log.info("Loaded %d guides and %d posts%s", len(content.guides), len(content.posts),
+             f" ({drafts} of them drafts, preview only: do not deploy this build)" if drafts else "")
 
-    out = SiteBuilder(Path(args.out), settings, badges=badges, costs=costs).build(
+    from .content.providers import load_providers
+    providers = load_providers(PROVIDERS_CONFIG)
+    log.info("Loaded %d providers from providers.yml", len(providers))
+
+    out = SiteBuilder(Path(args.out), settings, badges=badges, costs=costs, providers=providers).build(
         deals=deals, feed_cfg=feed_cfg, esims=esims, content=content)
     log.info("Site written to %s", out)
     return 0
@@ -262,6 +275,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", default="_site")
     p.add_argument("--sample", action="store_true", help="use bundled sample data (no API keys needed)")
     p.add_argument("--data-dir", default=str(ROOT / "data"), help="where snapshots live (price history badges)")
+    p.add_argument("--include-drafts", action="store_true",
+                   help="also build pages marked `draft: true` (local preview only, never for deploy)")
     p.set_defaults(func=cmd_build_site)
 
     p = sub.add_parser("snapshot", help="save today's feed and list what changed since the last snapshot")

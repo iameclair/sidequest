@@ -7,7 +7,8 @@ Front matter keys: title, slug, description, type, published, updated, author,
 targets_search, expires (required for price_alert), facts (a list of
 {deal, snapshot, kind?}; the content checker reads it, this loader only passes it through),
 event (what happened, e.g. price_drop; the checker uses it to stop repeat posts; required for
-price_alert), source_url (required for news), related (deal page paths such as
+price_alert), source_url (required for news), draft (true = not built or listed on the live site,
+but still checked by check-content; `build-site --include-drafts` shows it for local preview), related (deal page paths such as
 /deals/network/lebara/, or network names).
 """
 
@@ -51,6 +52,7 @@ class Page:
     source: str = ""
     event: str = ""
     source_url: str = ""
+    draft: bool = False
 
     @property
     def path(self) -> str:
@@ -122,6 +124,9 @@ def load_page(path: Path, kind: str) -> Page:
     facts = meta.get("facts") or []
     if not isinstance(facts, list):
         raise ContentError(f"{source}: 'facts' must be a list")
+    draft = meta.get("draft", False)
+    if not isinstance(draft, bool):
+        raise ContentError(f"{source}: 'draft' must be true or false, got {draft!r}")
     related = meta.get("related") or []
     if isinstance(related, str):
         related = [related]
@@ -130,21 +135,31 @@ def load_page(path: Path, kind: str) -> Page:
                 author=str(meta.get("author") or DEFAULT_AUTHOR),
                 body=body.strip() + "\n", targets_search=str(meta.get("targets_search") or ""),
                 expires=expires, facts=facts, related=[str(r) for r in related], source=source,
-                event=str(meta.get("event") or ""), source_url=str(meta.get("source_url") or ""))
+                event=str(meta.get("event") or ""), source_url=str(meta.get("source_url") or ""),
+                draft=draft)
 
 
-def load_content(root: Path) -> ContentSet:
-    """Read every guide and post under `root`. A missing folder means no content."""
-    result = ContentSet()
-    for kind, sub, bucket in (("guide", "guides", result.guides), ("post", "posts", result.posts)):
-        folder = Path(root) / sub
-        if folder.is_dir():
-            bucket.extend(load_page(p, kind) for p in sorted(folder.glob("*.md")) if p.name.lower() != "readme.md")
+def load_content(root: Path | list[Path], include_drafts: bool = False) -> ContentSet:
+    """Read every guide and post under `root` (one folder, or a list of folders).
+
+    A missing folder means no content. Pages with `draft: true` are loaded and checked for
+    problems, but only kept in the result when `include_drafts` is true (local preview only).
+    """
+    roots = root if isinstance(root, (list, tuple)) else [root]
+    everything = ContentSet()
+    for one in roots:
+        for kind, sub, bucket in (("guide", "guides", everything.guides), ("post", "posts", everything.posts)):
+            folder = Path(one) / sub
+            if folder.is_dir():
+                bucket.extend(load_page(p, kind) for p in sorted(folder.glob("*.md")) if p.name.lower() != "readme.md")
     seen: dict[str, str] = {}
-    for page in result.pages:
+    for page in everything.pages:  # duplicate slugs are an error even between a draft and a live page
         if page.path in seen:
             raise ContentError(f"{page.source}: slug {page.slug!r} is already used by {seen[page.path]}")
         seen[page.path] = page.source
+    result = ContentSet(
+        guides=[g for g in everything.guides if include_drafts or not g.draft],
+        posts=[p for p in everything.posts if include_drafts or not p.draft])
     result.guides.sort(key=lambda p: (p.title.lower()))
     result.posts.sort(key=lambda p: (p.published, p.slug), reverse=True)
     return result
