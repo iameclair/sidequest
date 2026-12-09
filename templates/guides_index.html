@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}SIM and eSIM guides in plain English – SnapInsight{% endblock %}
+{% block description %}Plain-English guides to UK SIM-only deals and travel eSIMs, with live prices from provider feeds.{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Guides</h1>
+  <p class="lead">Plain-English answers to the questions that stop people buying a SIM. Prices in our guides are pulled from today's deals, never typed in by hand.</p>
+</section>
+<section>
+  <ul class="entry-list">
+    {% for g in guides %}
+    <li><h2><a href="/{{ g.path }}">{{ g.title }}</a></h2>
+      <p>{{ g.description }}</p>
+      <p class="muted small">Last updated {{ g.updated.strftime("%-d %B %Y") }}</p></li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}
+{% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

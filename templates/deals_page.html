@@ -18,5 +18,13 @@
   </ul>
 </section>
 {% endif %}
+{% if guides %}
+<section>
+  <h2>Related guides</h2>
+  <ul class="arrow-links">
+    {% for g in guides %}<li><a href="/{{ g.path }}">{{ g.title }}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
 {% endblock %}
 {% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

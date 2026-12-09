@@ -59,6 +59,8 @@ snapinsight/
   deals/feed.py     feed download (CSV/gzip/zip), parsing, filters
   deals/esim.py     travel eSIM parsing, grouped by destination
   site/build.py     renders templates/ into _site/ plus sitemap, robots.txt, CNAME
+content/            guides/ and posts/ (Markdown with front matter; prices only by shortcode)
+snapinsight/content/ loader and shortcodes for guides and posts
 config/deals.yml    feed columns and comparison pages
 sample/             sample feed for --sample builds and tests
 templates/, static/ HTML and CSS

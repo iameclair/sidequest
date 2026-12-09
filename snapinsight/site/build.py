@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import shutil
+import xml.etree.ElementTree as ET
+from email.utils import format_datetime
+
+import markdown
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -10,10 +15,13 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from ..config import SiteSettings
+from ..content import ContentSet, Page
+from ..content.shortcodes import ShortcodeRenderer
 from ..deals.esim import TravelEsim, group_by_destination
 from ..deals.feed import Deal, FeedConfig, apply_filters, slugify
 
 ROOT = Path(__file__).resolve().parents[2]
+PUBLISHER_LOGO = "static/brand/logo-mark-512.png"
 
 
 def _env() -> Environment:
@@ -38,11 +46,15 @@ class SiteBuilder:
         self.env = _env()
         self.env.globals["badges"] = badges or {}  # deal id -> price-history stats
         self.env.globals["costs"] = costs or {}  # deal id -> TrueCost
-        self.urls: list[str] = []
+        self.urls: list[tuple[str, str | None]] = []  # (absolute url, lastmod or None)
         self.updated = datetime.now(timezone.utc)
 
-    def _render(self, template: str, path: str, **ctx) -> None:
-        """`path` is the URL path, e.g. 'deals/' -> deals/index.html."""
+    def _render(self, template: str, path: str, lastmod: str | None | bool = True, **ctx) -> None:
+        """`path` is the URL path, e.g. 'deals/' -> deals/index.html.
+
+        `lastmod` goes in the sitemap: True means the build date (right for pages
+        built from today's feed), a date string is that date, None leaves it out.
+        """
         target = self.out / path / "index.html" if path.endswith("/") or not path else self.out / path
         target.parent.mkdir(parents=True, exist_ok=True)
         html = self.env.get_template(template).render(
@@ -50,9 +62,15 @@ class SiteBuilder:
         )
         target.write_text(html, encoding="utf-8")
         if target.name == "index.html":
-            self.urls.append(f"{self.settings.base_url}/{path}")
+            if lastmod is True:
+                lastmod = self.updated.date().isoformat()
+            self.urls.append((f"{self.settings.base_url}/{path}", lastmod or None))
 
-    def build(self, *, deals: list[Deal] | None, feed_cfg: FeedConfig | None, esims: list[TravelEsim] | None = None) -> Path:
+    def build(self, *, deals: list[Deal] | None, feed_cfg: FeedConfig | None,
+              esims: list[TravelEsim] | None = None, content: ContentSet | None = None) -> Path:
+        content = content or ContentSet()
+        self.env.globals["has_guides"] = bool(content.guides)
+        self.env.globals["has_news"] = bool(content.posts)
         if self.out.exists():
             shutil.rmtree(self.out)
         self.out.mkdir(parents=True)
@@ -62,19 +80,20 @@ class SiteBuilder:
 
         self._render("home.html", "", deal_pages=deal_pages[:6],
                      deal_count=len(deals or []), esim_count=len(esims or []))
-        self._render("about.html", "about/")
-        self._render("privacy.html", "privacy/")
-        self._render("contact.html", "contact/")
-        self._render("how_we_make_money.html", "how-we-make-money/")
-        self._render("how_we_check_prices.html", "how-we-check-prices/")
-        self._render("broadband.html", "broadband/")
-        self._render("true_cost_tool.html", "tools/true-cost/")
+        self._render("about.html", "about/", lastmod=None)
+        self._render("privacy.html", "privacy/", lastmod=None)
+        self._render("contact.html", "contact/", lastmod=None)
+        self._render("how_we_make_money.html", "how-we-make-money/", lastmod=None)
+        self._render("how_we_check_prices.html", "how-we-check-prices/", lastmod=None)
+        self._render("broadband.html", "broadband/", lastmod=None)
+        self._render("true_cost_tool.html", "tools/true-cost/", lastmod=None)
 
         if deals:
             self._render("deals_index.html", "deals/", pages=deal_pages, deals=deals[:10], total=len(deals))
             for page in deal_pages:
                 self._render("deals_page.html", f"deals/{page['path']}/", page=page,
-                             related=[p for p in deal_pages if p is not page][:8])
+                             related=[p for p in deal_pages if p is not page][:8],
+                             guides=self._guides_for(content, f"/deals/{page['path']}/"))
         else:
             self._render("deals_soon.html", "deals/")
 
@@ -83,13 +102,92 @@ class SiteBuilder:
             self._render("esim_index.html", "travel-esim/", groups=groups, total=len(esims))
             for g in groups:
                 self._render("esim_page.html", f"travel-esim/{g['path']}/", group=g,
-                             others=[o for o in groups if o is not g][:12])
+                             others=[o for o in groups if o is not g][:12],
+                             guides=self._guides_for(content, f"/travel-esim/{g['path']}/"))
         else:
             providers = feed_cfg.esim_config().providers if feed_cfg else []
             self._render("esim_soon.html", "travel-esim/", providers=providers)
 
+        deal_urls = {f"/deals/{p['path']}/": p["title"] for p in deal_pages}
+        esim_urls = {f"/travel-esim/{g['path']}/": f"Travel eSIMs for {g['name']}"
+                     for g in (group_by_destination(esims) if esims else [])}
+        self._content_pages(content, deals or [], esims or [], {**deal_urls, **esim_urls})
         self._write_seo_files()
         return self.out
+
+    def _guides_for(self, content: ContentSet, url: str) -> list[Page]:
+        return [g for g in content.guides if url in self.related_paths(g)]
+
+    # -- guides and posts --------------------------------------------------
+    @staticmethod
+    def related_paths(page: Page) -> list[str]:
+        """Front matter `related` as site paths. A bare name is a network, e.g. "Lebara"."""
+        out = []
+        for item in page.related:
+            item = item.strip()
+            if not item.startswith("/"):
+                item = f"/deals/network/{slugify(item)}"
+            out.append(item.rstrip("/") + "/")
+        return out
+
+    def _article_html(self, page: Page, renderer: ShortcodeRenderer, expired: bool) -> str:
+        text, blocks = renderer.expand(page.body, page.source, no_links=expired)
+        html = markdown.markdown(text, extensions=["tables", "sane_lists"], output_format="html")
+        return renderer.restore(html, blocks)
+
+    def _json_ld(self, page: Page) -> str:
+        org = {"@type": "Organization", "name": "SnapInsight", "url": self.settings.base_url,
+               "logo": {"@type": "ImageObject", "url": f"{self.settings.base_url}/{PUBLISHER_LOGO}"}}
+        data = {
+            "@context": "https://schema.org", "@type": "Article",
+            "headline": page.title, "description": page.description,
+            "datePublished": page.published.isoformat(), "dateModified": page.updated.isoformat(),
+            "author": {"@type": "Organization" if page.author == "SnapInsight team" else "Person",
+                       "name": page.author},
+            "publisher": org,
+            "mainEntityOfPage": f"{self.settings.base_url}/{page.path}",
+        }
+        return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+    def _content_pages(self, content: ContentSet, deals, esims, targets: dict[str, str]) -> None:
+        renderer = ShortcodeRenderer(self.env, deals, esims)
+        today = self.updated.date()
+        for page in content.pages:
+            expired = page.is_expired(today)
+            related = [{"url": u, "title": targets[u]} for u in self.related_paths(page) if u in targets]
+            self._render("article.html", page.path, lastmod=page.updated.isoformat(), page=page,
+                         body_html=self._article_html(page, renderer, expired), expired=expired,
+                         related=related, json_ld=self._json_ld(page))
+        if content.guides:
+            self._render("guides_index.html", "guides/", lastmod=max(g.updated for g in content.guides).isoformat(),
+                         guides=content.guides)
+        if content.posts:
+            self._render("news_index.html", "news/", lastmod=max(p.updated for p in content.posts).isoformat(),
+                         posts=content.posts, today=today)
+            self._write_feed(content.posts)
+
+    def _write_feed(self, posts: list[Page]) -> None:
+        base = self.settings.base_url
+        ET.register_namespace("atom", "http://www.w3.org/2005/Atom")
+        rss = ET.Element("rss", version="2.0")
+        ch = ET.SubElement(rss, "channel")
+        for tag, text in (("title", "SnapInsight news and price alerts"), ("link", f"{base}/news/"),
+                          ("description", "UK SIM-only and travel eSIM deal news, price alerts and round-ups."),
+                          ("language", "en-gb")):
+            ET.SubElement(ch, tag).text = text
+        ET.SubElement(ch, "{http://www.w3.org/2005/Atom}link", href=f"{base}/feed.xml", rel="self",
+                      type="application/rss+xml")
+        newest = max(p.updated for p in posts)
+        ET.SubElement(ch, "lastBuildDate").text = _rfc822(newest)
+        for p in posts[:30]:
+            item = ET.SubElement(ch, "item")
+            ET.SubElement(item, "title").text = p.title
+            ET.SubElement(item, "link").text = f"{base}/{p.path}"
+            ET.SubElement(item, "guid", isPermaLink="true").text = f"{base}/{p.path}"
+            ET.SubElement(item, "pubDate").text = _rfc822(p.published)
+            ET.SubElement(item, "description").text = p.description
+        ET.indent(rss)
+        ET.ElementTree(rss).write(self.out / "feed.xml", encoding="utf-8", xml_declaration=True)
 
     def _deal_pages(self, deals: list[Deal], cfg: FeedConfig | None) -> list[dict]:
         pages = []
@@ -112,9 +210,14 @@ class SiteBuilder:
         (self.out / ".nojekyll").write_text("")
         (self.out / "robots.txt").write_text(
             f"User-agent: *\nAllow: /\nSitemap: {self.settings.base_url}/sitemap.xml\n")
-        today = self.updated.date().isoformat()
-        entries = "\n".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>" for u in self.urls)
+        entries = "\n".join(
+            f"  <url><loc>{u}</loc>" + (f"<lastmod>{m}</lastmod>" if m else "") + "</url>" for u, m in self.urls)
         (self.out / "sitemap.xml").write_text(
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             f"{entries}\n</urlset>\n")
+
+
+def _rfc822(day) -> str:
+    """RSS dates: midnight UTC on the given day, in RFC 822 form."""
+    return format_datetime(datetime(day.year, day.month, day.day, tzinfo=timezone.utc))

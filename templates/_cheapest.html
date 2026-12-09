@@ -1,0 +1,3 @@
+<p class="cheapest"><strong>{{ deal.name }}</strong>: {{ deal.price | gbp }} a month{% if deal.upfront %}, plus {{ deal.upfront | gbp }} upfront{% endif %}, {{ deal.data_label }} data, {{ deal.contract_label | lower }}.
+  {% set b = badges.get(deal.id) %}{% if b and b.lowest_in_90_days %}<span class="price-low">Lowest in 90 days</span> {% endif %}
+  {% if not no_links %}<a href="{{ deal.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a>{% endif %}</p>

@@ -15,6 +15,8 @@ from .config import SiteSettings, env
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_FEED = ROOT / "sample" / "deals_feed_sample.csv"
+CONTENT_DIR = ROOT / "content"
+SAMPLE_CONTENT_DIR = ROOT / "sample" / "content"
 DEALS_CONFIG = ROOT / "config" / "deals.yml"
 PRICE_RISES_CONFIG = ROOT / "config" / "price_rises.yml"
 
@@ -64,8 +66,12 @@ def cmd_build_site(args) -> int:
         log.info("True cost confirmed for %d of %d deals (%d price rise entries loaded)",
                  sum(1 for c in costs.values() if c.status == "confirmed"), len(deals), len(rises))
 
+    from .content import load_content
+    content = load_content(SAMPLE_CONTENT_DIR if use_sample else CONTENT_DIR)
+    log.info("Loaded %d guides and %d posts", len(content.guides), len(content.posts))
+
     out = SiteBuilder(Path(args.out), settings, badges=badges, costs=costs).build(
-        deals=deals, feed_cfg=feed_cfg, esims=esims)
+        deals=deals, feed_cfg=feed_cfg, esims=esims, content=content)
     log.info("Site written to %s", out)
     return 0
 
