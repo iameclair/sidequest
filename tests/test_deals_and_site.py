@@ -96,8 +96,9 @@ def test_partner_logo_shown_when_set_and_name_otherwise(tmp_path):
     # Chattr has an official logo: shown as an image with the brand name as its alt text.
     assert 'src="/static/brand/partners/chattr.png" alt="Chattr"' in page
     assert (out / "static" / "brand" / "partners" / "chattr.png").exists()
-    # Lyca has no logo yet: its card shows the name as plain text.
-    assert '<h3 class="partner-name">Lyca Mobile</h3>' in page
+    # Fastr has no logo yet: its card shows the name as plain text.
+    bb = (out / "broadband" / "index.html").read_text()
+    assert '<h3 class="partner-name">Fastr</h3>' in bb
     # Every logo path in the config points at a real file.
     root = Path(__file__).resolve().parent.parent
     for path in CFG.partner_logos().values():
