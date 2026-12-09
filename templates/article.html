@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ page.title }} – SnapInsight{% endblock %}
+{% block description %}{{ page.description }}{% endblock %}
+{% block head %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endblock %}
+{% block content %}
+<article class="article">
+  <header class="article-head">
+    <p class="crumbs">{% if page.kind == "guide" %}<a href="/guides/">Guides</a>{% else %}<a href="/news/">News and price alerts</a>{% endif %} ›</p>
+    <p class="eyebrow">{{ page.type_label }}</p>
+    <h1>{{ page.title }}</h1>
+    <p class="lead">{{ page.description }}</p>
+    <p class="byline">By {{ page.author }} · Published <time datetime="{{ page.published.isoformat() }}">{{ page.published.strftime("%-d %B %Y") }}</time>{% if page.updated != page.published %} · Last updated <time datetime="{{ page.updated.isoformat() }}">{{ page.updated.strftime("%-d %B %Y") }}</time>{% endif %}</p>
+  </header>
+  {% if expired %}
+  <p class="ended" role="status"><strong>This deal has ended.</strong> It was available until {{ page.expires.strftime("%-d %B %Y") }}. We have kept this page for the record, and removed the links to buy. <a href="/deals/">See today's SIM-only deals</a>.</p>
+  {% elif page.type == "price_alert" and page.expires %}
+  <p class="muted small">Prices on this page are checked daily. This alert runs until {{ page.expires.strftime("%-d %B %Y") }}.</p>
+  {% endif %}
+  <div class="prose">
+    {{ body_html | safe }}
+  </div>
+  {% if related %}
+  <aside class="article-related" aria-label="Related deals">
+    <h2>Related deals</h2>
+    <ul class="arrow-links">
+      {% for r in related %}<li><a href="{{ r.url }}">{{ r.title }}</a></li>{% endfor %}
+    </ul>
+  </aside>
+  {% endif %}
+</article>
+{% endblock %}
+{% block disclosure %}{% if not expired %}{% include "_disclosure.html" %}{% endif %}{% endblock %}
