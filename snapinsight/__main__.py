@@ -24,6 +24,7 @@ SAMPLE_CONTENT_DIR = ROOT / "sample" / "content"
 DEALS_CONFIG = ROOT / "config" / "deals.yml"
 PRICE_RISES_CONFIG = ROOT / "config" / "price_rises.yml"
 PROVIDERS_CONFIG = ROOT / "config" / "providers.yml"
+SAMPLE_PROVIDERS = ROOT / "sample" / "providers.yml"
 BROADBAND_CONFIG = ROOT / "config" / "broadband.yml"
 BROADBAND_AREAS_CONFIG = ROOT / "config" / "broadband_areas.yml"
 SAMPLE_BROADBAND = ROOT / "sample" / "broadband.yml"
@@ -73,7 +74,10 @@ def cmd_build_site(args) -> int:
 
     # Price-history badges and true-cost totals work the same way for SIM-only and broadband deals
     # (both are keyed by deal id and read the same snapshot history and price-rise file).
-    history = load_history(Path(args.data_dir), today.isoformat())
+    # Snapshots: data/ for a live build; a sample build reads the bundled sample snapshots instead
+    # (unless --data-dir says otherwise) and judges dates on the fixed sample day.
+    data_dir = Path(args.data_dir or (ROOT / "sample" / "data" if use_sample else ROOT / "data"))
+    history = load_history(data_dir, today.isoformat())
     badges = {}
     if deals:
         badges.update(build_badges(deals, today, history))
@@ -105,11 +109,19 @@ def cmd_build_site(args) -> int:
              f" ({drafts} of them drafts, preview only: do not deploy this build)" if drafts else "")
 
     from .content.providers import load_providers
-    providers = load_providers(PROVIDERS_CONFIG)
-    log.info("Loaded %d providers from providers.yml", len(providers))
+    providers = load_providers(SAMPLE_PROVIDERS if use_sample else PROVIDERS_CONFIG)
+    log.info("Loaded %d providers from %s", len(providers), "sample/providers.yml" if use_sample else "providers.yml")
 
-    out = SiteBuilder(Path(args.out), settings, badges=badges, costs=costs, providers=providers).build(
-        deals=deals, feed_cfg=feed_cfg, esims=esims, content=content, broadband=broadband)
+    from .history.changes import weekly_changes
+    changes_day = date.fromisoformat(SAMPLE_TODAY) if use_sample else today
+    price_changes = weekly_changes(data_dir, changes_day)
+    log.info("Price changes: %d in the 7 days to %s (%d snapshots)", len(price_changes.changes), changes_day,
+             price_changes.snapshot_count)
+
+    out = SiteBuilder(Path(args.out), settings, badges=badges, costs=costs, providers=providers,
+                      today=changes_day).build(
+        deals=deals, feed_cfg=feed_cfg, esims=esims, content=content, broadband=broadband,
+        price_changes=price_changes)
     log.info("Site written to %s", out)
     return 0
 
@@ -301,7 +313,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("build-site", help="render the static site")
     p.add_argument("--out", default="_site")
     p.add_argument("--sample", action="store_true", help="use bundled sample data (no API keys needed)")
-    p.add_argument("--data-dir", default=str(ROOT / "data"), help="where snapshots live (price history badges)")
+    p.add_argument("--data-dir", default=None,
+                   help="where snapshots live (default: data, or sample/data with --sample)")
     p.add_argument("--include-drafts", action="store_true",
                    help="also build pages marked `draft: true` (local preview only, never for deploy)")
     p.set_defaults(func=cmd_build_site)

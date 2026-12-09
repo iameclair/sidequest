@@ -39,6 +39,10 @@ Teal means "you can act here". Navy is for text and structure. The amber-brown b
 - Compared within one table only; ties all get the badge; tables with one row get none; unlimited is excluded from per-£ and per-GB badges.
 - 12px, weight 600, 4px 6px padding, one colour (above). No opinions ("Best", "Top pick", "Recommended").
 
+## Facts strip and price changes
+- "What you get" strip (`.facts-strip`): 2px navy top rule, 1px rules between facts, label 12px uppercase, value in Space Grotesk 500, a tiny "Source, checked <date>" link under each. Phone: one stacked row per fact. Only confirmed facts appear; no "not confirmed" filler, and no strip at all when nothing is confirmed.
+- Price changes page reuses the deal table (`table.deals.changes`): old price quiet and regular weight, arrow, new price bold. No badge colour (it is for data badges only) and no up/down colour coding.
+
 ## Never do
 - Gradients, glows, glassmorphism, emoji or sparkle icons, stock photos.
 - Opinion badges or made-up numbers; if a figure is missing, say it is not confirmed.

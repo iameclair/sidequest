@@ -1,0 +1,15 @@
+{# "What you get": only confirmed provider facts, each with a tiny source link. `strip` is None
+   (nothing renders) unless at least one fact is confirmed. Unconfirmed facts are left out. #}
+{% if strip %}
+<section class="facts" aria-labelledby="facts-title">
+  <h2 id="facts-title" class="facts-title">What you get with {{ strip.provider }}</h2>
+  <dl class="facts-strip">
+    {% for f in strip.facts %}
+    <div class="fact">
+      <dt>{{ f.label }}</dt>
+      <dd><span class="fact-value">{{ f.value }}</span> <small class="fact-source"><a href="{{ f.source_url }}" rel="noopener" aria-label="Source for {{ f.label }}">Source</a>, checked {{ f.checked_on.strftime("%-d %b %Y") }}</small></dd>
+    </div>
+    {% endfor %}
+  </dl>
+</section>
+{% endif %}
