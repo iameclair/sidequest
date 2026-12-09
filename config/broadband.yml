@@ -1,0 +1,86 @@
+# Broadband deals. A human fills this file in; nothing is guessed.
+#
+# Why a file and not a feed: no broadband advertiser on Awin is confirmed to provide a product
+# feed (see docs/broadband-data.md), and headline broadband prices change rarely. So, once a
+# provider has approved you on Awin, copy its headline packages from the provider's OWN site
+# into this file, with the page you read and the day you read it.
+#
+# While `deals` is empty the live site shows /broadband/ as "coming soon". Town pages and the
+# per-provider, full fibre and no-contract pages appear only when there is real data for them.
+#
+# ---------------------------------------------------------------------------------------------
+# deals: one entry per package. EVERY field below is required. An entry with a field missing is
+# ignored (and logged) rather than shown half-finished.
+#
+#   provider         Provider name as customers know it, e.g. "Example Fibre Ltd". Providers
+#                    named the same way (capitals ignored) are grouped on one provider page.
+#                    To get a true-cost total, give the same name in config/price_rises.yml.
+#   package          Package name from the provider's site.
+#   download_mbps    Download speed in Mbps (megabits per second) as the provider states it.
+#                    Write a gigabit package as 1000, not "1Gbps".
+#   upload_mbps      Upload speed in Mbps as the provider states it.
+#   technology       full fibre  (fibre cable all the way to the home)
+#                    part fibre  (fibre to the street cabinet, then the older copper phone line)
+#                    cable       (a TV-style cable network)
+#   monthly_price    Monthly price in pounds, as shown for new customers, e.g. 29.99.
+#   upfront_cost     One-off cost in pounds (setup, router, activation). Write 0 only if the
+#                    provider says there is none.
+#   contract_months  Minimum term in months. Write 1 for a no-contract (rolling monthly) plan.
+#   url              YOUR Awin tracked link for this package (the "See deal" button).
+#   source_url       The provider's own page you read these figures from.
+#   checked_on       The day you read that page, YYYY-MM-DD. After 120 days the entry counts
+#                    as "not confirmed" and is left out of every table (a warning is logged),
+#                    so re-read the page and update the date.
+#   id               Optional. A short stable name for the package, e.g. "example-fibre-500".
+#                    Left out, one is made from provider + package. Keep it the same over time:
+#                    price history is tracked by it.
+#
+# Shape of an entry (made-up values, shown only as a shape and NOT loaded, because it is
+# commented out):
+#
+#   - provider: Example Fibre Ltd
+#     package: Fibre 500
+#     download_mbps: 500
+#     upload_mbps: 500
+#     technology: full fibre
+#     monthly_price: 25.00
+#     upfront_cost: 0
+#     contract_months: 24
+#     url: https://example.com/your-awin-link
+#     source_url: https://example.com/provider-page-you-read
+#     checked_on: 2026-01-01
+#
+# Real entries go here once a programme approves you (see the README, "Broadband programmes to
+# apply for"). Programmes to start with, from docs/broadband-data.md: Hyperoptic, Trooli, Fastr,
+# G.Network, Lightning Fibre, Community Fibre, toob, GoFibre.
+
+deals: []
+
+# ---------------------------------------------------------------------------------------------
+# providers: optional. Only needed for town pages and the "check your address" link.
+#
+#   name                  Same spelling as `provider` in the deals above.
+#   address_checker_url   The provider's own "check your address" page. We link to it; we never
+#                         look anyone's address up.
+#   towns                 Towns the provider's OWN coverage page names. Add a town only if the
+#                         provider's page says it covers that town or area. Each needs:
+#       town        Town name as shown on the page, e.g. Reading.
+#       source_url  The provider's own coverage page that names the town.
+#       checked_on  The day you read it, YYYY-MM-DD (same 120-day rule as above).
+#
+# A town page /broadband/<town>/ is made when a town appears here OR in config/broadband_areas.yml.
+# Shape of an entry (made-up values, NOT loaded because it is commented out):
+#
+#   - name: Example Fibre Ltd
+#     address_checker_url: https://example.com/check-your-address
+#     towns:
+#       - town: Reading
+#         source_url: https://example.com/where-we-are
+#         checked_on: 2026-01-01
+#
+# Towns to start with (see config/broadband_areas.yml). Check each provider's coverage page
+# before listing a town; do not list one from memory:
+# Reading, York, Oxford, Cambridge, Bristol, Manchester, Leeds, Newcastle upon Tyne, Glasgow,
+# Southampton.
+
+providers: []

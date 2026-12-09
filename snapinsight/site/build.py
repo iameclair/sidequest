@@ -18,6 +18,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from ..config import SiteSettings
 from ..content import ContentSet, Page
 from ..content.shortcodes import ShortcodeRenderer
+from ..deals.broadband import BroadbandData
 from ..deals.esim import TravelEsim, group_by_destination
 from ..deals.feed import Deal, FeedConfig, apply_filters, slugify
 
@@ -33,6 +34,7 @@ def _env() -> Environment:
         lstrip_blocks=True,
     )
     env.filters["gbp"] = lambda v: f"£{v:,.2f}".replace(".00", "")
+    env.filters["pct"] = lambda v: f"{v:.1f}".removesuffix(".0") + "%"
     env.filters["thousands"] = lambda v: f"{v:,}"
     env.filters["shortdate"] = lambda v: datetime.fromisoformat(v).strftime("%-d %b") if v else ""
     env.filters["nicedate"] = lambda v: datetime.fromisoformat(v).strftime("%a %-d %b") if v else ""
@@ -76,7 +78,8 @@ class SiteBuilder:
             self.urls.append((f"{self.settings.base_url}/{path}", lastmod or None))
 
     def build(self, *, deals: list[Deal] | None, feed_cfg: FeedConfig | None,
-              esims: list[TravelEsim] | None = None, content: ContentSet | None = None) -> Path:
+              esims: list[TravelEsim] | None = None, content: ContentSet | None = None,
+              broadband: BroadbandData | None = None) -> Path:
         content = content or ContentSet()
         self.env.globals["has_guides"] = bool(content.guides)
         self.env.globals["has_news"] = bool(content.posts)
@@ -94,7 +97,7 @@ class SiteBuilder:
         self._render("contact.html", "contact/", lastmod=None)
         self._render("how_we_make_money.html", "how-we-make-money/", lastmod=None)
         self._render("how_we_check_prices.html", "how-we-check-prices/", lastmod=None)
-        self._render("broadband.html", "broadband/", lastmod=None)
+        broadband_urls = self._broadband_pages(broadband or BroadbandData())
         self._render("true_cost_tool.html", "tools/true-cost/", lastmod=None)
 
         if deals:
@@ -120,9 +123,45 @@ class SiteBuilder:
         deal_urls = {f"/deals/{p['path']}/": p["title"] for p in deal_pages}
         esim_urls = {f"/travel-esim/{g['path']}/": f"Travel eSIMs for {g['name']}"
                      for g in (group_by_destination(esims) if esims else [])}
-        self._content_pages(content, deals or [], esims or [], {**deal_urls, **esim_urls})
+        self._content_pages(content, deals or [], esims or [], {**deal_urls, **esim_urls, **broadband_urls})
         self._write_seo_files()
         return self.out
+
+    # -- broadband ---------------------------------------------------------------
+    def _broadband_pages(self, bb: BroadbandData) -> dict[str, str]:
+        """/broadband/ always exists ("coming soon" while there are no confirmed deals). The other pages
+        are made only when there is real data for them. Returns {url: title} for the pages made."""
+        groups = bb.provider_groups()
+        towns = bb.town_pages()
+        town_links = [{"slug": t.slug, "name": t.name} for t in towns]
+        urls: dict[str, str] = {}
+        self._render("broadband.html", "broadband/", lastmod=True if bb.deals else None, bb=bb, groups=groups,
+                     towns=town_links)
+        if bb.deals:
+            urls["/broadband/"] = "All broadband deals"
+            specs = []
+            if bb.full_fibre:
+                specs.append(("full-fibre", "Full fibre broadband deals", bb.full_fibre,
+                              "Full fibre means the fibre cable runs all the way to your home. Cheapest first.", "", ""))
+            if bb.no_contract:
+                specs.append(("no-contract", "No-contract broadband deals", bb.no_contract,
+                              "Rolling monthly plans with no minimum term. Cheapest first.", "", ""))
+            for g in groups:
+                prov = bb.providers.get(g["slug"])
+                specs.append((f"provider/{g['slug']}", f"{g['name']} broadband deals", g["deals"],
+                              f"Every {g['name']} package we track, cheapest first.",
+                              prov.address_checker_url if prov else "", g["name"]))
+            for slug, title, *_ in specs:
+                urls[f"/broadband/{slug}/"] = title
+            for slug, title, deals, intro, checker, provider in specs:
+                me = f"/broadband/{slug}/"
+                self._render("broadband_page.html", f"broadband/{slug}/",
+                             page={"title": title, "intro": intro, "deals": deals, "checker_url": checker,
+                                   "provider": provider},
+                             related=[{"url": u, "title": t} for u, t in urls.items() if u not in (me, "/broadband/")][:12])
+        for t in towns:
+            self._render("broadband_town.html", f"broadband/{t.slug}/", town=t)
+        return urls
 
     def _guides_for(self, content: ContentSet, url: str) -> list[Page]:
         return [g for g in content.guides if url in self.related_paths(g)]

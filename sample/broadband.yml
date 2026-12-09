@@ -1,0 +1,75 @@
+# SAMPLE DATA for `--sample` builds and tests only. Every provider, package, speed, price and
+# web address here is made up. It is never read by the live build.
+deals:
+  - provider: Example Fibre Ltd
+    package: Fibre 500
+    download_mbps: 500
+    upload_mbps: 500
+    technology: full fibre
+    monthly_price: 25.00
+    upfront_cost: 0
+    contract_months: 24
+    url: https://example.com/aff/example-fibre-500
+    source_url: https://example.com/example-fibre/packages
+    checked_on: 2026-11-20
+  - provider: Example Fibre Ltd
+    package: Fibre Gigabit
+    download_mbps: 1000
+    upload_mbps: 1000
+    technology: full fibre
+    monthly_price: 35.00
+    upfront_cost: 0
+    contract_months: 12
+    url: https://example.com/aff/example-fibre-gigabit
+    source_url: https://example.com/example-fibre/packages
+    checked_on: 2026-11-20
+  - provider: Sample Broadband Co
+    package: Fibre 70 No Contract
+    download_mbps: 70
+    upload_mbps: 20
+    technology: part fibre
+    monthly_price: 28.00
+    upfront_cost: 10
+    contract_months: 1
+    url: https://example.com/aff/sample-fibre-70-rolling
+    source_url: https://example.com/sample-broadband/deals
+    checked_on: 2026-11-20
+  - provider: Sample Broadband Co
+    package: Fibre 70
+    download_mbps: 70
+    upload_mbps: 20
+    technology: part fibre
+    monthly_price: 22.00
+    upfront_cost: 0
+    contract_months: 18
+    url: https://example.com/aff/sample-fibre-70
+    source_url: https://example.com/sample-broadband/deals
+    checked_on: 2026-11-20
+  - provider: Pretend Cable Ltd
+    package: Cable 200
+    download_mbps: 200
+    upload_mbps: 20
+    technology: cable
+    monthly_price: 30.00
+    upfront_cost: 0
+    contract_months: 18
+    url: https://example.com/aff/pretend-cable-200
+    source_url: https://example.com/pretend-cable/offers
+    checked_on: 2026-11-20
+
+providers:
+  - name: Example Fibre Ltd
+    address_checker_url: https://example.com/example-fibre/check-your-address
+    towns:
+      - town: Sampleton
+        source_url: https://example.com/example-fibre/where-we-are
+        checked_on: 2026-11-20
+      - town: Madeupham
+        source_url: https://example.com/example-fibre/where-we-are
+        checked_on: 2026-11-20
+  - name: Sample Broadband Co
+    address_checker_url: https://example.com/sample-broadband/check
+    towns:
+      - town: Sampleton
+        source_url: https://example.com/sample-broadband/coverage
+        checked_on: 2026-11-20

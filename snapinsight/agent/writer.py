@@ -62,26 +62,40 @@ def data_text(gb) -> str:
     return f"{round(gb * 1000):d}MB" if gb < 1 else f"{gb:g}GB"
 
 
-def plan_text(months) -> str:
-    return "30-day plan" if not isinstance(months, int) or months <= 1 else f"{months}-month contract"
+def plan_text(months, broadband: bool = False) -> str:
+    if not isinstance(months, int) or months <= 1:
+        return "rolling monthly plan with no contract" if broadband else "30-day plan"
+    return f"{months}-month contract"
+
+
+def speed_text(mbps) -> str:
+    return f"{mbps:g}Mbps" if isinstance(mbps, (int, float)) else "speed not stated"
 
 
 def _deal_entry(e: Event, stats: dict[str, DealStats], rises: dict[str, RiseEntry], today: date) -> dict:
     new, old = e.new, e.old
+    broadband = e.kind == "broadband"
     entry = {
         "id": str(e.id), "name": new["name"], "merchant": new.get("merchant", ""), "network": new.get("network", ""),
-        "data": data_text(new.get("data_gb")), "plan": plan_text(new.get("contract_months")),
+        "data": data_text(new.get("data_gb")), "plan": plan_text(new.get("contract_months"), broadband),
         "price_now_per_month": _money(new["price"]), "price_before_per_month": _money(old["price"]),
         "price_before_date": e.old_date, "saving_per_month": _money(old["price"] - new["price"]),
         "percent_drop": round((old["price"] - new["price"]) / old["price"] * 100) if old["price"] else 0,
         "lowest_price_in_90_days": bool(stats.get(e.id) and stats[e.id].lowest_in_90_days),
     }
+    if broadband:  # a broadband record has speeds and a technology instead of a data allowance
+        entry.pop("network")
+        entry.pop("data")
+        entry.update({"kind": "broadband", "provider": new.get("provider", ""), "package": new.get("package", ""),
+                      "technology": new.get("technology", ""), "download_speed": speed_text(new.get("download_mbps")),
+                      "upload_speed": speed_text(new.get("upload_mbps"))})
+        entry["data"] = f"{entry['download_speed']} download, {entry['technology']}"
     if new.get("upfront"):
         entry["upfront_cost"] = _money(new["upfront"])
     months = new.get("contract_months")
     if isinstance(months, int) and months > 1:
         deal = SimpleNamespace(price=new["price"], upfront=new.get("upfront") or 0.0, contract_months=months,
-                               merchant=new.get("merchant", ""), network=new.get("network", ""))
+                               merchant=new.get("merchant") or new.get("provider", ""), network=new.get("network", ""))
         cost = total_contract_cost(deal, date.fromisoformat(e.new_date), find_entry(deal, rises), today)
         if cost.status == CONFIRMED and cost.total is not None:
             entry["total_over_contract"] = _money(cost.total)
@@ -114,16 +128,24 @@ def build_facts(job: Job, *, today: date, stats: dict[str, DealStats], rises: di
     for e in job.events:
         for day in (e.old_date, e.new_date):
             ref = {"deal": str(e.id), "snapshot": day}
+            if e.kind != "deals":
+                ref["kind"] = e.kind  # the checker reads this to look in the right list of the snapshot
             if ref not in refs:
                 refs.append(ref)
-    networks = list(dict.fromkeys(e.new.get("network", "") for e in job.events if e.new.get("network")))
+    sims = [e for e in job.events if e.kind != "broadband"]
+    networks = list(dict.fromkeys(e.new.get("network", "") for e in sims if e.new.get("network")))
     for n in networks:
         internal.append({"label": f"See all {n} deals", "path": f"/deals/network/{slugify(n)}/"})
     internal += _related_guides(networks, guides or [])
+    providers = list(dict.fromkeys(e.new.get("provider", "") for e in job.events
+                                   if e.kind == "broadband" and e.new.get("provider")))
+    for p in providers:
+        internal.append({"label": f"See all {p} broadband deals", "path": f"/broadband/provider/{slugify(p)}/"})
     facts["fact_refs"] = refs
     facts["links"] = {"affiliate": [{"deal": str(e.id), "merchant": e.new.get("merchant", ""), "name": e.new["name"],
                                      "url": e.new["url"]} for e in job.events if e.new.get("url")],
-                      "internal": internal, "related": networks}
+                      "internal": internal,
+                      "related": networks + [f"/broadband/provider/{slugify(p)}/" for p in providers]}
     return facts
 
 
@@ -146,6 +168,8 @@ Rules, all of them strict:
   price is the lowest we have recorded in the last 90 days, and nothing stronger.
 - Do not write any links, URLs, Markdown links, HTML or front matter. The site adds the links.
 - Do not give financial advice or tell the reader what they must do.
+- For a broadband deal (`kind` is "broadband") say what you get in the speeds and technology given. Never say or imply
+  it is available where the reader lives: it depends on the exact address, so tell them to check with the provider.
 - If a deal has `total_over_contract`, you may state it and say it includes the price rises written into the contract.
 
 Reply with ONE JSON object and nothing else, in exactly this shape:
@@ -156,7 +180,7 @@ Reply with ONE JSON object and nothing else, in exactly this shape:
 
 POST_NOTES = {
     PRICE_ALERT: "Write a price alert about the one deal in `deals`: what changed, the old and new monthly price, "
-                 "what you get (data and plan), and that prices can change at any time.",
+                 "what you get (data or speed, and plan), and that prices can change at any time.",
     ROUNDUP: "Write a weekly round-up covering every deal in `deals`: one line each with the old and new monthly "
              "price and what you get, then one short closing paragraph.",
     NEWS: "Write a short news take (about 80 to 120 words) based ONLY on the headline and summary in `news`. Say "
@@ -276,6 +300,15 @@ class FakeWriter:
                          "These plans got cheaper over the last week:\n\n" + "\n".join(lines) + slip +
                          "\n\nPrices can change at any time, so check the price before you buy.")
         d = facts["deals"][0]
+        if d.get("kind") == "broadband":
+            return Draft(f"{d['provider']} cuts the price of {d['package']}"[:70],
+                         f"{d['name']} is now £{d['price_now_per_month']:.2f} a month, down from £{d['price_before_per_month']:.2f}.",
+                         f"{d['provider']} has lowered the price of {d['name']}. It now costs "
+                         f"£{d['price_now_per_month']:.2f} a month, down from £{d['price_before_per_month']:.2f}. "
+                         f"That is £{d['saving_per_month']:.2f} a month less.{slip}\n\n"
+                         f"You get {d['download_speed']} download and {d['upload_speed']} upload over {d['technology']} "
+                         f"on a {d['plan']}. Whether you can order it depends on the exact address, so check with the "
+                         f"provider. Prices can change at any time.")
         return Draft(f"{d['merchant']} cuts the price of its {d['data']} SIM",
                      f"{d['name']} is now £{d['price_now_per_month']:.2f} a month, down from £{d['price_before_per_month']:.2f}.",
                      f"{d['merchant']} has lowered the price of {d['name']}. It now costs "

@@ -1,10 +1,11 @@
 """Save and load daily snapshots as data/snapshots/YYYY-MM-DD.json.
 
 A snapshot file looks like:
-  {"date": "2026-12-09", "deals": [ ... ], "esims": [ ... ]}
+  {"date": "2026-12-09", "deals": [ ... ], "esims": [ ... ], "broadband": [ ... ]}
 
 Every item is a plain dict with an "id" and a "price". The store does not care what else
-is in an item, so the same code works for SIM-only deals, travel eSIMs and later broadband.
+is in an item, so the same code works for SIM-only deals, travel eSIMs and broadband. The "broadband" list is
+left out of the file when empty, so older files and SIM-only days look exactly as before.
 Unlimited data is the string "unlimited" in the file (infinity is not valid JSON) and is
 turned back into float("inf") when loaded.
 """
@@ -20,6 +21,9 @@ UNLIMITED = float("inf")
 UNLIMITED_TEXT = "unlimited"
 
 DEAL_FIELDS = ["id", "name", "merchant", "network", "price", "upfront", "data_gb", "contract_months", "url"]
+BROADBAND_FIELDS = ["id", "name", "provider", "merchant", "package", "download_mbps", "upload_mbps", "technology",
+                    "price", "upfront", "contract_months", "url", "source_url", "checked_on"]
+KINDS = ("deals", "esims", "broadband")
 ESIM_FIELDS = ["id", "name", "merchant", "destination", "price", "data_gb", "validity_days", "url"]
 
 
@@ -28,9 +32,10 @@ class Snapshot:
     date: str
     deals: list[dict] = field(default_factory=list)
     esims: list[dict] = field(default_factory=list)
+    broadband: list[dict] = field(default_factory=list)
 
     def items(self, kind: str) -> list[dict]:
-        return {"deals": self.deals, "esims": self.esims}[kind]
+        return {"deals": self.deals, "esims": self.esims, "broadband": self.broadband}[kind]
 
     def by_id(self, kind: str) -> dict[str, dict]:
         return {item["id"]: item for item in self.items(kind)}
@@ -46,6 +51,16 @@ def deal_records(deals) -> list[dict]:
 
 def esim_records(esims) -> list[dict]:
     return [_pick(e, ESIM_FIELDS) for e in esims]
+
+
+def broadband_records(deals) -> list[dict]:
+    """Snapshot records for BroadbandDeal objects. Dates are written as YYYY-MM-DD text."""
+    out = []
+    for d in deals:
+        rec = _pick(d, BROADBAND_FIELDS)
+        rec["checked_on"] = d.checked_on.isoformat()
+        out.append(rec)
+    return out
 
 
 def _encode(item: dict) -> dict:
@@ -78,6 +93,8 @@ def save_snapshot(data_dir: Path, snap: Snapshot) -> Path:
         "deals": sorted((_encode(i) for i in snap.deals), key=lambda i: str(i["id"])),
         "esims": sorted((_encode(i) for i in snap.esims), key=lambda i: str(i["id"])),
     }
+    if snap.broadband:
+        payload["broadband"] = sorted((_encode(i) for i in snap.broadband), key=lambda i: str(i["id"]))
     path.write_text(json.dumps(payload, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
@@ -91,6 +108,7 @@ def load_snapshot(data_dir: Path, day: str) -> Snapshot | None:
         date=raw.get("date", day),
         deals=[_decode(i) for i in raw.get("deals") or []],
         esims=[_decode(i) for i in raw.get("esims") or []],
+        broadband=[_decode(i) for i in raw.get("broadband") or []],
     )
 
 

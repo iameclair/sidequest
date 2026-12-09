@@ -24,7 +24,7 @@ from ..pricing.true_cost import load_price_rises
 from .autopublish import (DEAL_EXPIRY, ExpiryError, agent_paused, expire_deal_post, is_auto_publish_eligible,
                           warn_about_ineligible_switches)
 from .config import AgentConfig
-from .editor import NEWS, NOTHING as NOTHING_ACTION, REFRESH_PAGE, Job, choose_job
+from .editor import ALERT_KINDS, NEWS, NOTHING as NOTHING_ACTION, REFRESH_PAGE, Job, choose_job
 from .news import NewsItem, match_items
 from .writer import DraftError, ModelError, assemble, build_facts
 
@@ -116,8 +116,8 @@ def _gather(data_dir: Path, today: date, cfg: AgentConfig):
         if base:
             week_events = diff_snapshots(base, snap)
     history = load_history(data_dir, today.isoformat())
-    stats = {e.id: item_stats(e.id, e.new_price, today, history) for e in events + week_events
-             if e.type == PRICE_DROP and e.kind == "deals"}
+    stats = {e.id: item_stats(e.id, e.new_price, today, history, e.kind) for e in events + week_events
+             if e.type == PRICE_DROP and e.kind in ALERT_KINDS}
     return snap, events, week_events, stats
 
 

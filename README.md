@@ -70,6 +70,21 @@ Every agent post is a pull request that you read first. Only after roughly four 
 
 Try it locally with no key and no network: `python -m snapinsight agent --dry-run --sample`.
 
+### 4. Broadband (hand-maintained until a feed exists)
+Research is in [`docs/broadband-data.md`](docs/broadband-data.md): no broadband advertiser is confirmed to give a product feed, so broadband comes from `config/broadband.yml` (ships empty; `/broadband/` shows "coming soon" until you add deals). Re-check every Awin rate in your own account, as the research read stored copies of the pages.
+
+**Broadband programmes to apply for on Awin (publisher ID 3176487), in this order**
+1. Regional and national full-fibre builders first: Hyperoptic (5737), Trooli (25528), Fastr (131511), G.Network (130683), Lightning Fibre (119853), Community Fibre (19595), toob (117433), GoFibre (112018).
+2. Then the bigger names, which are likelier to say no, so wait until the SIM pages show clicks: Zen (119927), Connect Fibre (114602), Plusnet (2973), BT (3041), Sky (11005), NOW (70762), Virgin Media (6399).
+3. In each application say the site is a comparison and true-cost site, and mention the Ofcom data.
+4. Apply to YouFibre on Impact.com (not Awin), and ask your Awin account managers whether any broadband advertiser feed exists for your ID.
+5. Optional: sign up for an Ofcom API key and read its 2025 terms before building anything on it (nothing here uses it).
+
+**Filling in the files**
+- `config/broadband.yml`: once approved, copy each provider's headline packages from the provider's own site (speed, technology, price, upfront cost, contract, your Awin link, the page you read, and the date). Entries older than 120 days are left out and logged. For a "Total over contract" figure add the provider to `config/price_rises.yml` too.
+- `config/broadband_areas.yml`: download Ofcom's Connected Nations local-authority CSV (free, no key) and copy the gigabit and full-fibre percentages for a town, with the dataset name, data date and attribution. Commented placeholders for Reading and nine other towns are there.
+- Town pages (`/broadband/<town>/`) appear only when a town has area figures or a provider's own coverage page names it (list under `providers` in `broadband.yml`). Check each provider's coverage page; never list a town from memory.
+
 ## Things to keep right
 - **Affiliate links** carry `rel="sponsored"`, and every page with one shows the disclosure note (`templates/_disclosure.html`).
 - **No invented facts.** Prices, allowances and contract lengths come from the feed. Where something cannot be confirmed, the page says so.

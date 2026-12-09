@@ -24,6 +24,14 @@ SAMPLE_CONTENT_DIR = ROOT / "sample" / "content"
 DEALS_CONFIG = ROOT / "config" / "deals.yml"
 PRICE_RISES_CONFIG = ROOT / "config" / "price_rises.yml"
 PROVIDERS_CONFIG = ROOT / "config" / "providers.yml"
+BROADBAND_CONFIG = ROOT / "config" / "broadband.yml"
+BROADBAND_AREAS_CONFIG = ROOT / "config" / "broadband_areas.yml"
+SAMPLE_BROADBAND = ROOT / "sample" / "broadband.yml"
+SAMPLE_BROADBAND_AREAS = ROOT / "sample" / "broadband_areas.yml"
+SAMPLE_PRICE_RISES = ROOT / "sample" / "price_rises.yml"
+# The sample files are fixed in time (like sample/data), so broadband staleness in a sample build is
+# judged on this day, not on the real date. Otherwise the sample would go stale 120 days after it was written.
+SAMPLE_TODAY = "2026-12-09"
 
 log = logging.getLogger("snapinsight")
 
@@ -50,26 +58,39 @@ def cmd_build_site(args) -> int:
     else:
         log.info("DEALS_FEED_URL not set: deals section shows 'coming soon'")
 
+    from datetime import date, datetime, timezone
+    from .deals.broadband import load_broadband
+    from .history.stats import build_badges
+    from .history.store import load_history
+    from .pricing.true_cost import find_entry, load_price_rises, total_contract_cost
+
+    today = datetime.now(timezone.utc).date()
+    broadband = load_broadband(SAMPLE_BROADBAND if use_sample else BROADBAND_CONFIG,
+                               date.fromisoformat(SAMPLE_TODAY) if use_sample else today,
+                               SAMPLE_BROADBAND_AREAS if use_sample else BROADBAND_AREAS_CONFIG)
+    log.info("Broadband: %d confirmed deals, %d left out as too old, %d areas with Ofcom figures",
+             len(broadband.deals), len(broadband.stale), len(broadband.areas))
+
+    # Price-history badges and true-cost totals work the same way for SIM-only and broadband deals
+    # (both are keyed by deal id and read the same snapshot history and price-rise file).
+    history = load_history(Path(args.data_dir), today.isoformat())
     badges = {}
     if deals:
-        from datetime import datetime, timezone
-        from .history.stats import build_badges
-        from .history.store import load_history
-        today = datetime.now(timezone.utc).date()
-        history = load_history(Path(args.data_dir), today.isoformat())
-        badges = build_badges(deals, today, history)
-        if badges:
-            log.info("Price history badges for %d deals", len(badges))
+        badges.update(build_badges(deals, today, history))
+    badges.update(build_badges(broadband.deals, today, history, "broadband"))
+    if badges:
+        log.info("Price history badges for %d deals", len(badges))
 
+    rises = load_price_rises(PRICE_RISES_CONFIG)
+    if use_sample:  # a made-up rise for a made-up broadband provider, so the sample shows a total
+        rises = {**rises, **load_price_rises(SAMPLE_PRICE_RISES)}
     costs = {}
     if deals:
-        from datetime import datetime, timezone
-        from .pricing.true_cost import find_entry, load_price_rises, total_contract_cost
-        today = datetime.now(timezone.utc).date()
-        rises = load_price_rises(PRICE_RISES_CONFIG)
         costs = {d.id: total_contract_cost(d, today, find_entry(d, rises), today) for d in deals}
         log.info("True cost confirmed for %d of %d deals (%d price rise entries loaded)",
                  sum(1 for c in costs.values() if c.status == "confirmed"), len(deals), len(rises))
+    bb_day = date.fromisoformat(SAMPLE_TODAY) if use_sample else today
+    costs.update({d.id: total_contract_cost(d, bb_day, find_entry(d, rises), bb_day) for d in broadband.deals})
 
     from .content import load_content
     # Drafts (`draft: true`) are left out unless --include-drafts is given, which is for local
@@ -88,7 +109,7 @@ def cmd_build_site(args) -> int:
     log.info("Loaded %d providers from providers.yml", len(providers))
 
     out = SiteBuilder(Path(args.out), settings, badges=badges, costs=costs, providers=providers).build(
-        deals=deals, feed_cfg=feed_cfg, esims=esims, content=content)
+        deals=deals, feed_cfg=feed_cfg, esims=esims, content=content, broadband=broadband)
     log.info("Site written to %s", out)
     return 0
 
@@ -101,7 +122,9 @@ def cmd_snapshot(args) -> int:
     from .deals.esim import parse_esims
     from .deals.feed import FeedConfig, load_feed_text, parse_feed
     from .history.diff import BrokenFeedError, check_feed_sane, diff_snapshots
-    from .history.store import Snapshot, deal_records, esim_records, latest_before, save_snapshot
+    from .deals.broadband import load_broadband
+    from .history.store import (Snapshot, broadband_records, deal_records, esim_records, latest_before,
+                                save_snapshot)
 
     feed_source = args.feed or (str(SAMPLE_FEED) if args.sample else env("DEALS_FEED_URL"))
     if not feed_source:
@@ -117,8 +140,11 @@ def cmd_snapshot(args) -> int:
     cfg = FeedConfig.load(DEALS_CONFIG)
     try:
         text = load_feed_text(feed_source)
+        broadband = load_broadband(SAMPLE_BROADBAND if args.sample else BROADBAND_CONFIG,
+                                   date.fromisoformat(SAMPLE_TODAY if args.sample else day))
         snap = Snapshot(day, deal_records(parse_feed(text, cfg)),
-                        esim_records(parse_esims(text, cfg.columns, cfg.esim_config())))
+                        esim_records(parse_esims(text, cfg.columns, cfg.esim_config())),
+                        broadband_records(broadband.deals))
     except Exception as exc:
         log.error("Could not read the feed, snapshot not saved: %s", exc)
         return 1
@@ -133,7 +159,8 @@ def cmd_snapshot(args) -> int:
 
     events = diff_snapshots(previous, snap) if previous else []
     path = save_snapshot(data_dir, snap)
-    log.info("Saved %d SIM-only deals and %d travel eSIMs to %s", len(snap.deals), len(snap.esims), path)
+    log.info("Saved %d SIM-only deals, %d travel eSIMs and %d broadband deals to %s",
+             len(snap.deals), len(snap.esims), len(snap.broadband), path)
     if previous is None:
         log.info("No earlier snapshot, so no changes to report")
     else:

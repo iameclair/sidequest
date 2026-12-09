@@ -1,7 +1,7 @@
 """What a page is allowed to say: the numbers behind its `facts`, and how they may be combined.
 
 This is the ONE place that defines which derived numbers are allowed. A page's front matter lists
-`facts: [{deal: "1003", snapshot: "2026-12-08"}]` (optionally `kind: esims`). Every money amount,
+`facts: [{deal: "1003", snapshot: "2026-12-08"}]` (optionally `kind: esims` or `kind: broadband`). Every money amount,
 data figure, contract length and speed in the body must equal a value computed here.
 
 Allowed values, per kind of number:
@@ -14,7 +14,7 @@ Allowed values, per kind of number:
           the saving: the difference between any two fact prices, or any two totals
   data    each fact's data allowance (GB), also written as MB or TB
   length  contract months (also "N-day" for a plan of one month or less: 30), eSIM validity days
-  speed   any `download_mbps` / `upload_mbps` style field on a record (also as Gbps)
+  speed   any `download_mbps` / `upload_mbps` style field on a record (broadband), written as Mbps or Gbps
 
 Comparison is numeric, so GBP 12, GBP 12.00 and GBP 12.0 are the same value.
 """
@@ -31,7 +31,7 @@ from types import SimpleNamespace
 from ..history.store import load_snapshot
 from ..pricing.true_cost import CONFIRMED, ROLLING, RiseEntry, find_entry, total_contract_cost
 
-KINDS = ("deals", "esims")
+KINDS = ("deals", "esims", "broadband")
 
 
 @dataclass
@@ -64,7 +64,7 @@ def load_fact_records(facts: list, data_dir: Path) -> tuple[list[tuple[str, dict
         deal_id, day = str(entry["deal"]), str(entry["snapshot"])
         kind = str(entry.get("kind") or "deals")
         if kind not in KINDS:
-            problems.append(f"facts entry {i}: kind must be deals or esims, got {kind!r}")
+            problems.append(f"facts entry {i}: kind must be deals, esims or broadband, got {kind!r}")
             continue
         try:
             date.fromisoformat(day)
@@ -116,9 +116,9 @@ def build_factset(records: list[tuple[str, dict]], rises: dict[str, RiseEntry], 
         for n in {months, 12} if isinstance(months, int) and months > 1 else {12}:
             totals.append(_r(upfront + price * n))
             fs.money.add(_r(price * n))
-        if rec["_kind"] == "deals" and isinstance(months, int):
+        if rec["_kind"] in ("deals", "broadband") and isinstance(months, int):
             deal = SimpleNamespace(price=price, upfront=upfront, contract_months=months,
-                                   merchant=rec.get("merchant", ""), network=rec.get("network", ""))
+                                   merchant=rec.get("merchant") or rec.get("provider", ""), network=rec.get("network", ""))
             start = date.fromisoformat(day)
             cost = total_contract_cost(deal, start, find_entry(deal, rises), today)
             if cost.status in (CONFIRMED, ROLLING) and cost.total is not None:

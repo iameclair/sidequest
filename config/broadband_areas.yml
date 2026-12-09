@@ -1,0 +1,132 @@
+# Ofcom area figures for broadband town pages. A human fills this file in; nothing is guessed.
+#
+# Source: Ofcom's Connected Nations open data (CSV downloads, no key needed):
+# https://www.ofcom.org.uk/phones-and-broadband/coverage-and-speeds/data
+# It is published under the Open Government Licence v3.0, which allows free reuse, including
+# commercial use, as long as Ofcom is credited. It gives the share of homes and businesses that can
+# get each speed tier in an area. It does NOT split by provider, and full fibre is only published
+# for local authorities and above (not postcodes), so each town here maps to a local authority.
+# Reading is a single unitary authority, so its local-authority row maps cleanly.
+#
+# A town page /broadband/<town>/ is made when a town has an entry here OR a provider names the
+# town in config/broadband.yml. An entry missing any field below is ignored and logged.
+#
+#   town             Name shown on the page, e.g. Reading.
+#   local_authority  The local authority row the figures come from, exactly as in the CSV.
+#   gigabit_pct      Percent (0 to 100) of homes and businesses that can get gigabit-capable
+#                    broadband, from the CSV.
+#   full_fibre_pct   Percent (0 to 100) that can get full fibre, from the CSV. Give at least one
+#                    of the two percentages; leave one out if you do not have it.
+#   dataset          Name of the dataset, e.g. "Ofcom Connected Nations Spring 2026: fixed
+#                    broadband coverage, local authority".
+#   snapshot_date    The date of the DATA as Ofcom states it (not the day you downloaded it).
+#   source_url       The Ofcom page the file was downloaded from.
+#   licence          Open Government Licence v3.0
+#   attribution      The credit line shown under the figures, e.g.
+#                    "Contains public sector information licensed under the Open Government
+#                    Licence v3.0. Source: Ofcom, Connected Nations."
+#
+# Starting towns, as placeholders only. Uncomment one and fill EVERY field from the CSV; leave the
+# rest commented. Do not type a number you have not read in the file.
+#
+#   - town: Reading
+#     local_authority: Reading
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: York
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Oxford
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Cambridge
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Bristol
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Manchester
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Leeds
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Newcastle upon Tyne
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Glasgow
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+#
+#   - town: Southampton
+#     local_authority:
+#     gigabit_pct:
+#     full_fibre_pct:
+#     dataset:
+#     snapshot_date:
+#     source_url:
+#     licence: Open Government Licence v3.0
+#     attribution:
+
+areas: []

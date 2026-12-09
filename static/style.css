@@ -235,3 +235,10 @@ td.total-cell { white-space: normal; min-width: 150px; font-size: 0.9375rem; }
 .draft-banner { background: #fff6dc; border: 1px solid #c9a227; color: #5c4a00; padding: 12px 16px; border-radius: 6px; margin: 0 0 24px; }
 .provider-fact.not-confirmed { color: var(--muted, #5b6470); font-style: italic; }
 .provider-fact .fact-source { white-space: nowrap; }
+
+/* Broadband */
+.broadband-table td:first-child { min-width: 10.5em; }
+.town-provider { margin: 0 0 20px; }
+.town-provider h3 { margin: 0 0 8px; }
+.town-provider .scroll { margin-top: 8px; }
+.figure-grid > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; }

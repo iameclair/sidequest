@@ -179,6 +179,8 @@ class Checker:
                 out.add(f"/deals/network/{slugify(rec['network'])}/")
             if rec.get("destination"):
                 out.add(f"/travel-esim/{slugify(rec['destination'])}/")
+            if rec.get("provider"):  # broadband record
+                out.add(f"/broadband/provider/{slugify(rec['provider'])}/")
         return out
 
     # -- one-off checks --------------------------------------------------------------------

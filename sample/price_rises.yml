@@ -1,0 +1,9 @@
+# SAMPLE DATA for `--sample` builds only: a made-up in-contract rise for a made-up provider, so the
+# sample broadband tables show a "Total over contract" figure. Not real, never read by the live build.
+providers:
+  - name: Example Fibre Ltd
+    yearly_rise_gbp: 3.00
+    applies_month: 4
+    rolling_30_day_exempt: false
+    source_url: https://example.com/example-fibre/price-rise-terms
+    checked_on: 2026-11-20

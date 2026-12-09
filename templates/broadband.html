@@ -1,7 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Broadband deals: coming soon – SnapInsight{% endblock %}
-{% block description %}SnapInsight is not comparing broadband deals yet. This page will change when we start.{% endblock %}
+{% block title %}{% if bb and bb.deals %}Compare broadband deals, cheapest first{% else %}Broadband deals: coming soon{% endif %} – SnapInsight{% endblock %}
+{% block description %}{% if bb and bb.deals %}Compare {{ bb.deals | length }} broadband deals from {{ groups | length }} provider{{ "s" if groups | length > 1 }} by monthly price, speed and contract length, with the total cost over the contract.{% else %}SnapInsight is not comparing broadband deals yet. This page will change when we start.{% endif %}{% endblock %}
 {% block content %}
+{% if bb and bb.deals %}
+<section class="hero">
+  <h1>Compare broadband deals</h1>
+  <p class="lead">{{ bb.deals | length }} package{{ "s" if bb.deals | length > 1 }} from {{ groups | length }} provider{{ "s" if groups | length > 1 }}, cheapest first, with what you would pay over the whole contract.</p>
+</section>
+<section>
+  <ul class="chips">
+    {% if bb.full_fibre %}<li><a href="/broadband/full-fibre/">Full fibre only <span>{{ bb.full_fibre | length }}</span></a></li>{% endif %}
+    {% if bb.no_contract %}<li><a href="/broadband/no-contract/">No contract <span>{{ bb.no_contract | length }}</span></a></li>{% endif %}
+    {% for g in groups %}<li><a href="/broadband/provider/{{ g.slug }}/">{{ g.name }} <span>from {{ g.from_price | gbp }}</span></a></li>{% endfor %}
+  </ul>
+</section>
+<section>
+  <h2>All broadband deals</h2>
+  {% include "_broadband_note.html" %}
+  {% with deals=bb.deals %}{% include "_broadband_table.html" %}{% endwith %}
+</section>
+{% include "_town_chips.html" %}
+{% include "_broadband_explainer.html" %}
+{% else %}
 <section class="hero">
   <h1>Broadband: coming soon</h1>
   <p class="lead">We do not compare broadband deals yet. We will add them once we have providers to compare.</p>
@@ -10,4 +30,8 @@
   <p>In the meantime, we compare <a href="/deals/">SIM-only deals</a> and <a href="/travel-esim/">travel eSIMs</a>, with prices checked every day.</p>
   <p>Want to know when broadband arrives? Email <a href="mailto:{{ site.contact_email }}">{{ site.contact_email }}</a>.</p>
 </section>
+{% include "_town_chips.html" %}
+{% include "_broadband_explainer.html" %}
+{% endif %}
 {% endblock %}
+{% block disclosure %}{% if bb and bb.deals %}{% include "_disclosure.html" %}{% endif %}{% endblock %}

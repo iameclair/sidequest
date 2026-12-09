@@ -7,9 +7,11 @@ It returns at most ONE job:
 
 Order of preference: caps, then Monday round-up, then price alert, then news, then refresh.
 
-What is "notable"? A price drop on a SIM-only deal that is at least `drop_min_gbp` pounds or
+What is "notable"? A price drop on a SIM-only deal or a broadband deal that is at least `drop_min_gbp` pounds or
 `drop_min_percent` per cent of the old price, or that makes today's price the lowest in 90 days
 (any size). Travel eSIMs, new deals and removed deals never start a post by themselves.
+A broadband drop becomes a `price_alert` exactly like a SIM drop (broadband entries come from the
+hand-kept config/broadband.yml, so a drop means the owner updated a price).
 
 The score picks the single most notable drop:
     score = 1000 if it is the lowest price in 90 days, else 0
@@ -38,6 +40,7 @@ ROUNDUP_EVENT = "weekly_roundup"  # the `event` front matter of a round-up
 ROUNDUP_MAX_DEALS = 3
 ROUNDUP_MIN_DEALS = 2
 LOWEST_90_BONUS = 1000.0
+ALERT_KINDS = ("deals", "broadband")  # kinds of snapshot item whose price drops can start a price alert
 
 
 @dataclass
@@ -77,7 +80,7 @@ def drop_size(e: Event) -> tuple[float, float]:
 
 
 def is_notable(e: Event, stats: dict[str, DealStats], cfg: AgentConfig) -> bool:
-    if e.type != PRICE_DROP or e.kind != "deals":
+    if e.type != PRICE_DROP or e.kind not in ALERT_KINDS:
         return False
     s = stats.get(e.id)
     if s is not None and s.lowest_in_90_days:
