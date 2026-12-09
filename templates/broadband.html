@@ -21,6 +21,7 @@
 </section>
 {% include "_town_chips.html" %}
 {% include "_broadband_explainer.html" %}
+{% include "_broadband_network_explainer.html" %}
 {% else %}
 <section class="hero">
   <h1>Broadband: coming soon</h1>
@@ -32,6 +33,7 @@
 </section>
 {% include "_town_chips.html" %}
 {% include "_broadband_explainer.html" %}
+{% include "_broadband_network_explainer.html" %}
 {% endif %}
 {% endblock %}
 {% block disclosure %}{% if bb and bb.deals %}{% include "_disclosure.html" %}{% endif %}{% endblock %}

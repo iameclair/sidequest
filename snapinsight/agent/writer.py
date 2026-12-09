@@ -16,13 +16,15 @@ from __future__ import annotations
 
 import html
 import json
+import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, timedelta
 from types import SimpleNamespace
 
 import yaml
 
+from ..content.callouts import callout_problems, clean_affects
 from ..deals.feed import slugify
 from ..history.diff import Event
 from ..history.stats import DealStats
@@ -34,6 +36,9 @@ AUTHOR = "SnapInsight team"
 API_URL = "https://api.anthropic.com/v1/messages"
 API_VERSION = "2023-06-01"
 MAX_TOKENS = 1500
+
+
+log = logging.getLogger("snapinsight")
 
 
 class ModelError(Exception):
@@ -49,6 +54,9 @@ class Draft:
     title: str
     description: str
     body: str
+    # News only, both optional. The model may propose them; `assemble` keeps only what passes the checks.
+    affects: list[str] = field(default_factory=list)
+    callout: str = ""
 
 
 # ---- facts ------------------------------------------------------------------------------------
@@ -114,12 +122,14 @@ def _related_guides(networks: list[str], guides: list) -> list[dict]:
 
 
 def build_facts(job: Job, *, today: date, stats: dict[str, DealStats], rises: dict[str, RiseEntry],
-                guides: list | None = None) -> dict:
+                guides: list | None = None, provider_names: list[str] | None = None) -> dict:
     """Everything the post may say, plus (for code only) the links and the checker's fact refs."""
     facts: dict = {"post_type": job.post_type, "date": today.isoformat(), "event": job.event_name}
     if job.post_type == NEWS:
         item = job.news
         facts["news"] = {"headline": item.title, "summary": item.summary}
+        # The only names the model may put in `affects`: providers and networks in the current feed and config.
+        facts["allowed_providers"] = sorted(provider_names or [], key=str.casefold)
         facts["links"] = {"source": item.link}
         facts["fact_refs"] = []
         return facts
@@ -172,7 +182,8 @@ Rules, all of them strict:
   it is available where the reader lives: it depends on the exact address, so tell them to check with the provider.
 - If a deal has `total_over_contract`, you may state it and say it includes the price rises written into the contract.
 
-Reply with ONE JSON object and nothing else, in exactly this shape:
+Reply with ONE JSON object and nothing else, in this shape (a news post may add the two optional keys the task
+describes):
 {"title": "...", "description": "...", "body": "..."}
 `title` is under 70 characters. `description` is one sentence under 160 characters. `body` is Markdown with
 2 to 4 short paragraphs (a round-up may use a short bullet list, one line per deal).
@@ -186,7 +197,12 @@ POST_NOTES = {
     NEWS: "Write a short news take (about 80 to 120 words) based ONLY on the headline and summary in `news`. Say "
           "what happened in your own words and what it could mean for a SIM or broadband customer, without "
           "guessing. Do not state any figure. You may quote at most one short phrase (under 15 words) from the "
-          "summary in double quotes. Do not link: the site adds the link to the source.",
+          "summary in double quotes. Do not link: the site adds the link to the source. "
+          "Optionally add two more keys. `affects`: a list of provider or network names the news is about, copied "
+          "exactly from `allowed_providers` (leave it out, or use an empty list, if none of them is clearly "
+          "affected). `callout`: one or two plain sentences on what it could mean for the reader's bill, with no "
+          "figures at all: no pounds, GB, Mbps, months, days or percentages. Any name not in `allowed_providers` "
+          "is discarded.",
 }
 
 
@@ -218,6 +234,11 @@ def parse_reply(text: str) -> Draft:
             raise DraftError(f"the model reply is missing a non-empty '{key}'")
         fields[key] = value.strip()
     fields["title"] = " ".join(fields["title"].split())
+    affects = data.get("affects")
+    if isinstance(affects, list):
+        fields["affects"] = [str(a).strip() for a in affects if isinstance(a, str) and a.strip()]
+    if isinstance(data.get("callout"), str):
+        fields["callout"] = " ".join(data["callout"].split())
     fields["description"] = " ".join(fields["description"].split())
     return Draft(**fields)
 
@@ -278,10 +299,11 @@ class FakeWriter:
     mode "wrong_once"    adds the wrong price on the first call only (to test the retry)
     """
 
-    def __init__(self, mode: str = "ok"):
+    def __init__(self, mode: str = "ok", news_extras: dict | None = None):
         if mode not in ("ok", "wrong_number", "wrong_once"):
             raise ValueError(f"unknown FakeWriter mode {mode!r}")
         self.mode, self.calls, self.seen_failures = mode, 0, []
+        self.news_extras = news_extras or {}  # {"affects": [...], "callout": "..."} added to a news draft
 
     def write(self, facts: dict, failures: list[str] | None = None) -> Draft:
         self.calls += 1
@@ -292,7 +314,9 @@ class FakeWriter:
         if kind == NEWS:
             n = facts["news"]
             return Draft(f"News: {n['headline']}"[:70], "A short note on a recent announcement.",
-                         f"A recent announcement is relevant to SIM and broadband customers. {n['summary']}".strip())
+                         f"A recent announcement is relevant to SIM and broadband customers. {n['summary']}".strip(),
+                         affects=list(self.news_extras.get("affects") or []),
+                         callout=str(self.news_extras.get("callout") or ""))
         if kind == ROUNDUP:
             lines = [f"- {d['name']}: £{d['price_before_per_month']:.2f} down to £{d['price_now_per_month']:.2f} a month."
                      for d in facts["deals"]]
@@ -353,6 +377,23 @@ class _PlainDumper(yaml.SafeDumper):
         return True
 
 
+def news_impact(draft: Draft, facts: dict) -> tuple[list[str], str]:
+    """The `affects` and `callout` to publish: only names from the supplied list, and only a callout with no
+    figures. Anything else the model proposed is dropped (and logged). A callout with no valid name is dropped."""
+    known = {n.strip().casefold(): n for n in facts.get("allowed_providers") or []}
+    affects, dropped = clean_affects(draft.affects, known)
+    if dropped:
+        log.warning("Dropped affects names that are not in the supplied list: %s", ", ".join(dropped))
+    callout = " ".join((draft.callout or "").split())
+    if not callout:
+        return [], ""
+    problems = callout_problems(callout)
+    if problems or not affects:
+        log.warning("Dropped the proposed callout: %s", "; ".join(problems) or "no valid affects name")
+        return [], ""
+    return affects, callout
+
+
 def assemble(job: Job, draft: Draft, facts: dict, today: date, cfg: AgentConfig) -> tuple[str, str]:
     """Return (slug, markdown file text). Front matter and links come from code, not the model."""
     slug = make_slug(job, facts, today)
@@ -362,6 +403,10 @@ def assemble(job: Job, draft: Draft, facts: dict, today: date, cfg: AgentConfig)
         meta["expires"] = today + timedelta(days=cfg.price_alert_days)
     meta["author"] = AUTHOR
     if job.post_type == NEWS:
+        affects, callout = news_impact(draft, facts)
+        if affects:
+            meta["affects"] = affects
+            meta["callout"] = callout
         meta["source_url"] = facts["links"]["source"]
     else:
         meta["related"] = facts["links"]["related"]

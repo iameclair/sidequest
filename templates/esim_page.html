@@ -7,6 +7,7 @@
   <h1>Travel eSIMs for {{ group.name }}</h1>
   <p class="lead">{{ group.esims | length }} data plans for {{ group.name }}, cheapest first, from {{ group.from_price | gbp }}. Install before you fly and switch on when you land.</p>
 </section>
+{% include "_news_callouts.html" %}
 <section>
   {% with esims=group.esims, show_destination=false %}{% include "_esim_table.html" %}{% endwith %}
   <p class="muted">"Per GB" helps compare plans of different sizes. Unlimited plans may slow down after heavy use; check the provider's fair use terms.</p>

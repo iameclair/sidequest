@@ -8,6 +8,9 @@
   <p class="lead">{{ page.intro }} {{ page.deals | length }} package{{ "s" if page.deals | length > 1 }}, from {{ page.deals[0].price | gbp }} a month.</p>
   {% if page.checker_url %}<p><a href="{{ page.checker_url }}" rel="noopener" target="_blank">Check your address on {{ page.provider }}'s own site</a></p>{% endif %}
 </section>
+{% include "_news_callouts.html" %}
+{% include "_provider_strip.html" %}
+{% if strip %}<p class="muted small strip-note">Not sure what these mean? <a href="{{ strip_note }}">Networks and CGNAT explained</a>.</p>{% endif %}
 <section>
   {% include "_broadband_note.html" %}
   {% with deals=page.deals %}{% include "_broadband_table.html" %}{% endwith %}
@@ -19,5 +22,9 @@
     {% for p in related %}<li><a href="{{ p.url }}">{{ p.title }}</a></li>{% endfor %}
   </ul>
 </section>
+{% if page.explain %}
+{% include "_broadband_explainer.html" %}
+{% include "_broadband_network_explainer.html" %}
+{% endif %}
 {% endblock %}
 {% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

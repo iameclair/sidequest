@@ -17,6 +17,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from ..config import SiteSettings
 from ..content import ContentSet, Page
+from ..content.callouts import DEFAULT_CALLOUT_DAYS, callouts_for
 from ..content.providers import strip_facts
 from ..content.shortcodes import ShortcodeRenderer
 from ..deals.broadband import BroadbandData
@@ -54,8 +55,11 @@ DEAL_CTA_RE = re.compile(r'<p class="deal-cta">.*?</p>\s*', re.S)
 
 class SiteBuilder:
     def __init__(self, out_dir: Path, settings: SiteSettings, badges: dict | None = None,
-                 costs: dict | None = None, providers: dict | None = None, today=None):
+                 costs: dict | None = None, providers: dict | None = None, today=None,
+                 callout_days: int = DEFAULT_CALLOUT_DAYS):
         self.out = out_dir
+        self.callout_days = callout_days  # news callouts older than this many days are not shown
+        self._posts: list[Page] = []
         # The day provider facts are judged against (120-day rule). A sample build passes its fixed
         # sample day, so the made-up sample facts never go stale.
         self.fact_day = today
@@ -89,6 +93,7 @@ class SiteBuilder:
               esims: list[TravelEsim] | None = None, content: ContentSet | None = None,
               broadband: BroadbandData | None = None, price_changes: WeeklyChanges | None = None) -> Path:
         content = content or ContentSet()
+        self._posts = content.posts
         self.env.globals["has_guides"] = bool(content.guides)
         self.env.globals["has_news"] = bool(content.posts)
         if self.out.exists():
@@ -113,6 +118,7 @@ class SiteBuilder:
             for page in deal_pages:
                 self._render("deals_page.html", f"deals/{page['path']}/", page=page,
                              strip=self._facts_strip(page["deals"]),
+                             callouts=self._callouts(self._page_names(page["deals"])),
                              related=[p for p in deal_pages if p is not page][:8],
                              guides=self._guides_for(content, f"/deals/{page['path']}/"))
         else:
@@ -123,6 +129,7 @@ class SiteBuilder:
             self._render("esim_index.html", "travel-esim/", groups=groups, total=len(esims))
             for g in groups:
                 self._render("esim_page.html", f"travel-esim/{g['path']}/", group=g,
+                             callouts=self._callouts({e.merchant for e in g["esims"]}),
                              others=[o for o in groups if o is not g][:12],
                              guides=self._guides_for(content, f"/travel-esim/{g['path']}/"))
         else:
@@ -139,6 +146,29 @@ class SiteBuilder:
         return self.out
 
     # -- provider facts strip ----------------------------------------------------
+    @staticmethod
+    def _page_names(deals: list[Deal]) -> list[str]:
+        """The provider and network names of a page that shows one provider's deals (else none).
+
+        A page counts as one provider's when all its deals share one network name and/or one merchant name.
+        Pages that mix providers (such as "cheapest SIM-only deals") have no names, so they get no strip and
+        no news callout.
+        """
+        names = []
+        for field in ("network", "merchant"):
+            values = {getattr(d, field).strip().casefold() for d in deals if getattr(d, field)}
+            if len(values) == 1:
+                names.append(next(getattr(d, field) for d in deals if getattr(d, field)))
+        return names
+
+    def _callouts(self, names) -> list[dict]:
+        """News callouts for a page about `names`: at most 2, newest first, last `callout_days` days only."""
+        today = self.fact_day or self.updated.date()
+        wanted = {n for n in names if n}
+        return [{"text": p.callout, "date": p.published, "title": p.title, "url": f"/{p.path}",
+                 "names": [a for a in p.affects if a.strip().casefold() in {w.strip().casefold() for w in wanted}]}
+                for p in callouts_for(self._posts, wanted, today, self.callout_days)]
+
     def _facts_strip(self, deals: list[Deal]) -> dict | None:
         """The "What you get" strip for a page that shows one provider's deals, or None.
 
@@ -146,12 +176,7 @@ class SiteBuilder:
         one merchant name (matched to config/providers.yml ignoring capitals). Only confirmed facts
         go in; with none confirmed there is no strip.
         """
-        networks = {d.network.strip().casefold() for d in deals if d.network}
-        merchants = {d.merchant.strip().casefold() for d in deals if d.merchant}
-        names = []
-        for group, field in ((networks, "network"), (merchants, "merchant")):
-            if len(group) == 1:
-                names.append(next(getattr(d, field) for d in deals if getattr(d, field)))
+        names = self._page_names(deals)
         if not names or not self.providers:
             return None
         provider, facts = strip_facts(self.providers, names, self.fact_day or self.updated.date())
@@ -216,9 +241,15 @@ class SiteBuilder:
                 urls[f"/broadband/{slug}/"] = title
             for slug, title, deals, intro, checker, provider in specs:
                 me = f"/broadband/{slug}/"
+                prov = bb.providers.get(slug.split("/", 1)[1]) if slug.startswith("provider/") else None
+                facts = prov.strip_facts() if prov else []
                 self._render("broadband_page.html", f"broadband/{slug}/",
                              page={"title": title, "intro": intro, "deals": deals, "checker_url": checker,
-                                   "provider": provider},
+                                   "provider": provider, "explain": slug == "full-fibre"},
+                             # "What you get": confirmed facts only, none at all if nothing is confirmed
+                             strip={"provider": prov.name, "facts": facts} if facts else None,
+                             strip_note="/broadband/#network-and-cgnat",
+                             callouts=self._callouts([provider]) if provider else [],
                              related=[{"url": u, "title": t} for u, t in urls.items() if u not in (me, "/broadband/")][:12])
         for t in towns:
             self._render("broadband_town.html", f"broadband/{t.slug}/", town=t)

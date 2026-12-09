@@ -1,0 +1,17 @@
+{# "What this means for your bill": the callout of up to two recent news posts that affect this provider.
+   `callouts` is a list of {text, date, title, url, names}; nothing renders when it is empty. The text is
+   plain (escaped) text that passed the content checker's no-figures rule. #}
+{% if callouts %}
+<section class="bill-callout" aria-labelledby="bill-callout-title">
+  <h2 id="bill-callout-title" class="callout-title">What this means for your bill</h2>
+  <ul class="callout-list">
+    {% for c in callouts %}
+    <li>
+      <p class="callout-text">{{ c.text }}</p>
+      <p class="callout-meta"><time datetime="{{ c.date.isoformat() }}">{{ c.date.strftime("%-d %B %Y") }}</time>{% if c.names %} · About {{ c.names | join(", ") }}{% endif %}</p>
+      <p class="callout-link"><a href="{{ c.url }}">Read the news post<span class="sr-only">: {{ c.title }}</span></a></p>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
