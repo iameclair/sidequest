@@ -1,19 +1,34 @@
-{# Table cells shared by the SIM-only and broadband tables. Both read the price-history badges and
-   the total-over-contract figures from the page-wide `badges` and `costs` (keyed by deal id). #}
-{% macro price_cell(d) %}
-<strong>{{ d.price | gbp }}</strong>{% if d.upfront %}<br><span class="muted">+{{ d.upfront | gbp }} upfront</span>{% endif %}
+{# Table cells shared by the SIM-only, eSIM and broadband tables. Price-history badges and
+   total-over-contract figures come from the page-wide `badges` and `costs` (keyed by deal id);
+   the per-table badges (Cheapest, Most data per £ ...) come from table_badges() in the table template. #}
+{% macro badge_list(labels) %}
+{% if labels %}<ul class="badges">{% for l in labels %}<li class="badge">{{ l }}</li>{% endfor %}</ul>{% endif %}
+{% endmacro %}
+
+{% macro deal_badges(d, table_labels) %}
 {% set b = badges.get(d.id) %}
-{% if b and b.lowest_in_90_days %}<br><span class="price-low">Lowest in 90 days</span>{% endif %}
-{% if b and b.was_price %}<br><span class="muted">Was {{ b.was_price | gbp }} on {{ b.was_date | shortdate }}</span>{% endif %}
+{{ badge_list((table_labels.get(d.id, []) + (["Lowest in 90 days"] if b and b.lowest_in_90_days else []))) }}
+{% endmacro %}
+
+{% macro price_cell(d, table_labels={}) %}
+<span class="price">{{ d.price | gbp }}<span class="per">/mo</span></span>
+{% if d.upfront %}<span class="sub">+{{ d.upfront | gbp }} upfront</span>{% endif %}
+{% set b = badges.get(d.id) %}
+{% if b and b.was_price %}<span class="sub">Was {{ b.was_price | gbp }} on {{ b.was_date | shortdate }}</span>{% endif %}
+{{ deal_badges(d, table_labels) }}
 {% endmacro %}
 
 {% macro total_cell(d) %}
 {% set c = costs.get(d.id) %}
 {% if c and c.status == "confirmed" %}
-<strong>{{ c.total | gbp }}</strong><br><span class="muted">over {{ c.months }} months{% if c.rises %}, incl. {{ c.rises }} price rise{{ "s" if c.rises > 1 }}{% endif %}</span>
+<strong>{{ c.total | gbp }}</strong><span class="sub">over {{ c.months }} months{% if c.rises %}, incl. {{ c.rises }} price rise{{ "s" if c.rises > 1 }}{% endif %}</span>
 {% elif c and c.status == "rolling" %}
-<strong>{{ c.total | gbp }}</strong><br><span class="muted">{{ c.note }}{% if not c.exempt %}. <a href="/how-we-check-prices/#price-rises">Why?</a>{% endif %}</span>
+<strong>{{ c.total | gbp }}</strong><span class="sub">{{ c.note }}{% if not c.exempt %}. <a href="/how-we-check-prices/#price-rises">Why?</a>{% endif %}</span>
 {% else %}
-<span class="muted">Price rise not confirmed</span><br><a href="/how-we-check-prices/#price-rises">Why?</a>
+<span class="sub">Price rise not confirmed. <a href="/how-we-check-prices/#price-rises">Why?</a></span>
 {% endif %}
+{% endmacro %}
+
+{% macro table_key(any_badges, kind="") %}
+{% if any_badges %}<p class="table-note">Badges compare only the rows in this table{% if kind == "sim" %}. "Most data per £" is gigabytes divided by the monthly price; unlimited plans are left out of it{% elif kind == "esim" %}, and only plans for the same destination. "Lowest price per GB" ignores unlimited plans{% endif %}.</p>{% endif %}
 {% endmacro %}
