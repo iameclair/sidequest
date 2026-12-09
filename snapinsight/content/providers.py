@@ -27,7 +27,20 @@ FIELDS = {
     "international_calls": "international calls",
     "credit_check": "credit check",
     "esim_supported": "eSIM support",
+    "speed_cap": "speed cap",
+    "five_g": "5G",
+    "wifi_calling": "Wi-Fi calling",
 }
+
+# The facts shown in the "What you get" strip on a provider's deal pages, in display order, with the
+# short label a visitor sees. Facts that are not confirmed are left out of the strip altogether.
+STRIP_FIELDS = [
+    ("network", "Network"),
+    ("five_g", "5G"),
+    ("wifi_calling", "Wi-Fi calling"),
+    ("speed_cap", "Speed cap"),
+    ("eu_roaming", "EU roaming"),
+]
 
 
 @dataclass
@@ -103,3 +116,38 @@ def confirmed_fact(providers: dict[str, Provider], provider: str, field_name: st
                     entry.name, field_name, fact.checked_on, STALE_AFTER_DAYS)
         return None
     return fact
+
+
+@dataclass
+class StripFact:
+    label: str
+    value: str
+    source_url: str
+    checked_on: date
+
+
+def find_provider(providers: dict[str, Provider], *names: str) -> Provider | None:
+    """The first provider whose name matches one of `names`, ignoring capitals and spaces at the ends."""
+    for name in names:
+        entry = providers.get((name or "").strip().lower())
+        if entry:
+            return entry
+    return None
+
+
+def strip_facts(providers: dict[str, Provider], names: list[str], today: date) -> tuple[str, list[StripFact]]:
+    """The confirmed facts for the "What you get" strip: (provider name, facts in display order).
+
+    `names` are the merchant and/or network names of the deals on the page. Only confirmed facts
+    (a value, a source and a `checked_on` within 120 days) are returned, so the strip never says
+    "not confirmed": an empty list means the page shows no strip at all.
+    """
+    entry = find_provider(providers, *names)
+    if entry is None:
+        return "", []
+    facts = []
+    for key, label in STRIP_FIELDS:
+        fact = confirmed_fact(providers, entry.name, key, today)
+        if fact:
+            facts.append(StripFact(label, fact.value, fact.source_url, fact.checked_on))
+    return entry.name, facts

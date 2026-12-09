@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Price changes this week – SnapInsight{% endblock %}
+{% block description %}UK SIM-only, travel eSIM and broadband price drops, price rises, new deals and removed deals from the last 7 days, taken from our stored daily price checks.{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Price changes this week</h1>
+  <p class="lead">What got cheaper, what got dearer, and which deals appeared or disappeared in the last 7 days. Every row compares two of our saved daily price checks.</p>
+  {% if wc and wc.snapshot_count %}
+  <p class="table-note">Covers {{ start | nicedate }} to {{ end | nicedate }}. Tracking prices since {{ wc.first_date | nicedate }}; latest check {{ wc.latest_date | nicedate }}. <a href="/how-we-check-prices/">How we check prices</a>.</p>
+  {% endif %}
+</section>
+
+{% if groups %}
+{% for g in groups %}
+<section id="{{ g.type | replace('_', '-') }}">
+  <h2>{{ g.title }} <span class="soon-tag num">{{ g.rows | length }}</span></h2>
+  <div class="scroll scroll-table"><table class="deals changes" role="table">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Deal</th><th scope="col" role="columnheader" class="num">{% if g.type in ("price_drop", "price_rise") %}Old → new price{% elif g.type == "new_deal" %}Price{% else %}Last price{% endif %}</th><th scope="col" role="columnheader">Date</th><th scope="col" role="columnheader"><span class="sr-only">Link</span></th></tr></thead>
+    <tbody role="rowgroup">
+      {% for r in g.rows %}
+      {% set c = r.c %}
+      {% set per = "" if c.kind == "esims" else "/mo" %}
+      <tr role="row">
+        <th scope="row" role="rowheader" class="plan" data-label="Deal"><span class="plan-name"><a href="{{ r.page }}">{{ c.name }}</a></span><span class="sub">{{ c.provider }} · {{ r.kind_label }}</span></th>
+        <td role="cell" class="num price-cell" data-label="{% if g.type in ('price_drop', 'price_rise') %}Old → new price{% elif g.type == 'new_deal' %}Price{% else %}Last price{% endif %}">
+          {% if c.old_price is not none and c.new_price is not none %}
+          <span class="price move"><span class="was">{{ c.old_price | gbp }}</span> → {{ c.new_price | gbp }}<span class="per">{{ per }}</span></span>
+          {% else %}
+          <span class="price">{{ (c.new_price if c.new_price is not none else c.old_price) | gbp }}<span class="per">{{ per }}</span></span>
+          {% endif %}
+        </td>
+        <td role="cell" data-label="Date"><span class="v"><time datetime="{{ c.date }}">{{ c.date | nicedate }}</time></span></td>
+        <td role="cell" class="act">{% if r.buy %}<a class="btn btn-small" href="{{ r.buy }}" rel="sponsored nofollow noopener" target="_blank">See deal<span class="sr-only"> for {{ c.name }}</span></a>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+</section>
+{% endfor %}
+<p class="table-note">A deal appears once, as its overall change across the week. A deal that was removed and came back at the same price is not listed. Prices are as stored in our saved checks; deals that are no longer listed have no "See deal" button.</p>
+{% elif not wc or not wc.snapshot_count %}
+<section>
+  <p class="lead">We started tracking prices recently, so there is nothing to compare yet.</p>
+  <p>We save every deal's price once a day. Once we hold two of those daily checks, price drops, price rises, new deals and removed deals will appear on this page.</p>
+  <p><a href="/deals/">See today's SIM-only deals</a></p>
+</section>
+{% elif wc.snapshot_count == 1 %}
+<section>
+  <p class="lead">We started tracking prices on {{ wc.first_date | nicedate }}, so there is nothing to compare yet.</p>
+  <p>A change needs two daily checks to show up. Changes will appear here from the next one.</p>
+  <p><a href="/deals/">See today's SIM-only deals</a></p>
+</section>
+{% else %}
+<section>
+  <p class="lead">No price changes in the last 7 days.</p>
+  <p>Our latest saved price check was on {{ wc.latest_date | nicedate }}. Prices of the deals we track stayed the same, and no deal appeared or disappeared, between our checks in this period.</p>
+  <p><a href="/deals/">See today's SIM-only deals</a></p>
+</section>
+{% endif %}
+{% endblock %}
+{% block disclosure %}{% include "_disclosure.html" %}{% endblock %}

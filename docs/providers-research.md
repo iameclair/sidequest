@@ -44,3 +44,15 @@ Source: https://www.ofcom.org.uk/phones-and-broadband/switching-provider/switchi
 - Write values as short plain-English sentences a visitor would read, for example a sentence that says which network it uses and what that network is. Do not paste marketing wording such as "number one network".
 - `credit_check` differs for Lyca between pay monthly and pay as you go. Say so in the value rather than picking one.
 - Re-read and re-date every fact within 120 days or the site goes back to "Not confirmed yet".
+
+## New facts for the "What you get" strip (not researched yet)
+
+The deal pages for a single provider show a small "What you get" strip: network, 5G, Wi-Fi calling, speed cap and EU roaming. Only facts that are confirmed (a value, a source link and a `checked_on` date within 120 days) are shown. A fact you leave empty is left out of the strip, and if nothing is confirmed the strip does not appear. Three fact fields were added to `config/providers.yml` as commented placeholders for Lyca Mobile and Lebara Mobile. **None of them has been researched yet.** Read each provider's own terms page before filling them in.
+
+| Fact (`providers.yml` field) | What to write | Lyca Mobile | Lebara Mobile |
+|---|---|---|---|
+| `speed_cap` | The most the provider says data will run at, in plain English, or "No cap stated" if its own terms say there is none. Do not guess a number. | Not researched yet | Not researched yet |
+| `five_g` | Whether plans include 5G at no extra cost, for example "Yes, included on all plans". If it differs by plan, say so. | Not researched yet | Not researched yet |
+| `wifi_calling` | Whether calls over home Wi-Fi are supported, and on which phones if the provider says. | Not researched yet | Not researched yet |
+
+`network` and `eu_roaming` already have notes in the tables above and also appear in the strip once confirmed.

@@ -19,6 +19,14 @@
 #   international_calls  Plain-English summary of calling other countries from the UK.
 #   credit_check         Whether signing up to a plan needs a credit check.
 #   esim_supported       Whether you can get the plan as an eSIM (a SIM built into the phone).
+#   speed_cap            The most the provider says it will let your data run at, in plain English,
+#                        for example the cap, or "No cap stated" if its own terms say there is none.
+#   five_g               Whether the plans include 5G (the newest, fastest mobile signal) at no extra cost.
+#   wifi_calling         Whether you can make and take calls over home Wi-Fi when the signal is weak.
+#
+# The site shows network, five_g, wifi_calling, speed_cap and eu_roaming together in a small "What
+# you get" strip on each provider's deal pages. Only confirmed facts are shown: leave a fact empty
+# and it is simply left out of the strip. If nothing is confirmed, the strip does not appear.
 #
 # Shape of a filled-in entry (made-up values, shown only as a shape and NOT loaded because it
 # is commented out):
@@ -55,6 +63,18 @@
 #         value:
 #         source_url:
 #         checked_on:
+#       speed_cap:
+#         value:
+#         source_url:
+#         checked_on:
+#       five_g:
+#         value:
+#         source_url:
+#         checked_on:
+#       wifi_calling:
+#         value:
+#         source_url:
+#         checked_on:
 #
 #   - name: Lebara Mobile
 #     facts:
@@ -75,6 +95,18 @@
 #         source_url:
 #         checked_on:
 #       esim_supported:
+#         value:
+#         source_url:
+#         checked_on:
+#       speed_cap:
+#         value:
+#         source_url:
+#         checked_on:
+#       five_g:
+#         value:
+#         source_url:
+#         checked_on:
+#       wifi_calling:
 #         value:
 #         source_url:
 #         checked_on:

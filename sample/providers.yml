@@ -1,0 +1,44 @@
+# SAMPLE DATA for `--sample` builds only. Every provider and value here is made up (the providers
+# are the fictional ones in sample/deals_feed_sample.csv) and exists only so the sample site shows
+# the "What you get" strip. It is never read by the live build, which uses config/providers.yml.
+# Sample builds judge "checked_on" against 2026-12-09, so these stay fresh.
+providers:
+  # All five facts confirmed: the full strip.
+  - name: Pebble Mobile
+    facts:
+      network:
+        value: Sample Net (a made-up network)
+        source_url: https://example.com/sample/pebble/network
+        checked_on: 2026-11-20
+      five_g:
+        value: Yes, included on all plans (sample)
+        source_url: https://example.com/sample/pebble/5g
+        checked_on: 2026-11-20
+      wifi_calling:
+        value: Yes (sample)
+        source_url: https://example.com/sample/pebble/wifi-calling
+        checked_on: 2026-11-20
+      speed_cap:
+        value: No cap stated (sample)
+        source_url: https://example.com/sample/pebble/speed
+        checked_on: 2026-11-20
+      eu_roaming:
+        value: Included in 30 days of use per year (sample)
+        source_url: https://example.com/sample/pebble/roaming
+        checked_on: 2026-11-20
+  # Two confirmed, one stale (left out), the rest empty: a partial strip.
+  - name: Bluebird
+    facts:
+      network:
+        value: Sample Net (a made-up network)
+        source_url: https://example.com/sample/bluebird/network
+        checked_on: 2026-12-01
+      five_g:
+        value: No, 4G only (sample)
+        source_url: https://example.com/sample/bluebird/5g
+        checked_on: 2026-12-01
+      wifi_calling:
+        value: Yes (sample)
+        source_url: https://example.com/sample/bluebird/wifi-calling
+        checked_on: 2026-06-01
+# Northwind Mobile is deliberately left out: its pages show no strip.

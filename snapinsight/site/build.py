@@ -17,9 +17,12 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 from ..config import SiteSettings
 from ..content import ContentSet, Page
+from ..content.providers import strip_facts
 from ..content.shortcodes import ShortcodeRenderer
 from ..deals.broadband import BroadbandData
 from ..deals.esim import TravelEsim, group_by_destination
+from ..history.changes import TYPES, WeeklyChanges
+from ..history.diff import NEW_DEAL, PRICE_DROP, PRICE_RISE, REMOVED_DEAL
 from .table_badges import table_badges
 from ..deals.feed import Deal, FeedConfig, apply_filters, slugify
 
@@ -51,8 +54,11 @@ DEAL_CTA_RE = re.compile(r'<p class="deal-cta">.*?</p>\s*', re.S)
 
 class SiteBuilder:
     def __init__(self, out_dir: Path, settings: SiteSettings, badges: dict | None = None,
-                 costs: dict | None = None, providers: dict | None = None):
+                 costs: dict | None = None, providers: dict | None = None, today=None):
         self.out = out_dir
+        # The day provider facts are judged against (120-day rule). A sample build passes its fixed
+        # sample day, so the made-up sample facts never go stale.
+        self.fact_day = today
         self.providers = providers or {}  # lowercase provider name -> Provider (config/providers.yml)
         self.settings = settings
         self.env = _env()
@@ -81,7 +87,7 @@ class SiteBuilder:
 
     def build(self, *, deals: list[Deal] | None, feed_cfg: FeedConfig | None,
               esims: list[TravelEsim] | None = None, content: ContentSet | None = None,
-              broadband: BroadbandData | None = None) -> Path:
+              broadband: BroadbandData | None = None, price_changes: WeeklyChanges | None = None) -> Path:
         content = content or ContentSet()
         self.env.globals["has_guides"] = bool(content.guides)
         self.env.globals["has_news"] = bool(content.posts)
@@ -106,6 +112,7 @@ class SiteBuilder:
             self._render("deals_index.html", "deals/", pages=deal_pages, deals=deals[:10], total=len(deals))
             for page in deal_pages:
                 self._render("deals_page.html", f"deals/{page['path']}/", page=page,
+                             strip=self._facts_strip(page["deals"]),
                              related=[p for p in deal_pages if p is not page][:8],
                              guides=self._guides_for(content, f"/deals/{page['path']}/"))
         else:
@@ -125,9 +132,61 @@ class SiteBuilder:
         deal_urls = {f"/deals/{p['path']}/": p["title"] for p in deal_pages}
         esim_urls = {f"/travel-esim/{g['path']}/": f"Travel eSIMs for {g['name']}"
                      for g in (group_by_destination(esims) if esims else [])}
+        self._price_changes_page(price_changes, deals or [], esims or [], broadband or BroadbandData(),
+                                 {*deal_urls, *esim_urls, *broadband_urls})
         self._content_pages(content, deals or [], esims or [], {**deal_urls, **esim_urls, **broadband_urls})
         self._write_seo_files()
         return self.out
+
+    # -- provider facts strip ----------------------------------------------------
+    def _facts_strip(self, deals: list[Deal]) -> dict | None:
+        """The "What you get" strip for a page that shows one provider's deals, or None.
+
+        A page counts as one provider's when all its deals share one network name, or failing that
+        one merchant name (matched to config/providers.yml ignoring capitals). Only confirmed facts
+        go in; with none confirmed there is no strip.
+        """
+        networks = {d.network.strip().casefold() for d in deals if d.network}
+        merchants = {d.merchant.strip().casefold() for d in deals if d.merchant}
+        names = []
+        for group, field in ((networks, "network"), (merchants, "merchant")):
+            if len(group) == 1:
+                names.append(next(getattr(d, field) for d in deals if getattr(d, field)))
+        if not names or not self.providers:
+            return None
+        provider, facts = strip_facts(self.providers, names, self.fact_day or self.updated.date())
+        return {"provider": provider, "facts": facts} if facts else None
+
+    # -- price changes -----------------------------------------------------------
+    def _price_changes_page(self, wc: WeeklyChanges | None, deals, esims, bb, paths: set[str]) -> None:
+        """/price-changes/ always exists: a populated page, or an honest empty state."""
+        live = {"deals": {d.id: d.url for d in deals}, "esims": {e.id: e.url for e in esims},
+                "broadband": {d.id: d.url for d in bb.deals}}
+        labels = {"deals": "SIM-only", "esims": "Travel eSIM", "broadband": "Broadband"}
+
+        def page_for(c) -> str:
+            rec = c.record
+            if c.kind == "deals":
+                guess, fallback = f"/deals/network/{slugify(rec.get('network') or '')}/", "/deals/"
+            elif c.kind == "esims":
+                guess, fallback = f"/travel-esim/{slugify(rec.get('destination') or '')}/", "/travel-esim/"
+            else:
+                guess, fallback = f"/broadband/provider/{slugify(rec.get('provider') or '')}/", "/broadband/"
+            return guess if guess in paths else fallback
+
+        titles = {PRICE_DROP: "Price drops", PRICE_RISE: "Price rises", NEW_DEAL: "New deals",
+                  REMOVED_DEAL: "Deals removed"}
+        groups = []
+        for kind in TYPES:
+            rows = [{"c": c, "kind_label": labels[c.kind], "page": page_for(c),
+                     # the button only for a deal still in today's feed, using today's link
+                     "buy": live[c.kind].get(c.id) if c.type != REMOVED_DEAL else None}
+                    for c in (wc.of_type(kind) if wc else [])]
+            if rows:
+                groups.append({"type": kind, "title": titles[kind], "rows": rows})
+        self._render("price_changes.html", "price-changes/", lastmod=(wc.latest_date if wc else None),
+                     wc=wc, groups=groups, total=sum(len(g["rows"]) for g in groups),
+                     start=wc.window_start.isoformat() if wc else "", end=wc.today.isoformat() if wc else "")
 
     # -- broadband ---------------------------------------------------------------
     def _broadband_pages(self, bb: BroadbandData) -> dict[str, str]:
