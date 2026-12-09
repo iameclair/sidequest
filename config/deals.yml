@@ -70,6 +70,7 @@ sim_providers:
       - International calling rates
   - name: Lebara Mobile
     url: https://www.awin1.com/cread.php?awinmid=30681&awinaffid=3176487
+    logo: static/brand/partners/lebara.svg   # official logo supplied by Lebara
     points: []
   - name: Chattr
     url: https://www.awin1.com/cread.php?awinmid=115559&awinaffid=3176487
