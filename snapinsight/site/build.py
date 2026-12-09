@@ -122,7 +122,7 @@ class SiteBuilder:
                              related=[p for p in deal_pages if p is not page][:8],
                              guides=self._guides_for(content, f"/deals/{page['path']}/"))
         else:
-            self._render("deals_soon.html", "deals/")
+            self._render("deals_soon.html", "deals/", providers=feed_cfg.sim_providers if feed_cfg else [])
 
         if esims:
             groups = group_by_destination(esims)

@@ -56,6 +56,20 @@ network_pages: true
 
 # Travel eSIMs (data for trips abroad) get their own section at /travel-esim/,
 # and are kept out of the UK SIM-only tables above.
+# SIM-only providers shown on the /deals/ guide while there's no feed yet (the box disappears
+# once the feed has deals). url = your Awin tracking link; points = only what the provider says
+# on its own Awin programme page, or leave the list empty. Never put prices here.
+sim_providers:
+  - name: Lyca Mobile
+    url: https://www.awin1.com/cread.php?awinmid=128157&awinaffid=3176487
+    points:
+      - SIM-only plans, including no-contract options
+      - EU roaming on its plans
+      - International calling rates
+  - name: Lebara Mobile
+    url: https://www.awin1.com/cread.php?awinmid=30681&awinaffid=3176487
+    points: []
+
 travel_esim:
   merchants: ["Simbye"]        # every product from these advertisers is a travel eSIM
   # Providers shown on the travel eSIM guide while there's no feed yet.

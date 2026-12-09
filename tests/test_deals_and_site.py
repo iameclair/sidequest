@@ -64,3 +64,13 @@ def test_site_builds_without_any_data(tmp_path):
     out = SiteBuilder(tmp_path / "site", _settings()).build(deals=None, feed_cfg=CFG)
     assert "How to choose a SIM-only deal" in (out / "deals" / "index.html").read_text()
     assert (out / "index.html").exists()
+
+
+def test_sim_provider_boxes_on_deals_guide_without_feed(tmp_path):
+    from snapinsight.config import SiteSettings
+    from snapinsight.site.build import SiteBuilder
+    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "hello@snapinsight.co.uk")
+    out = SiteBuilder(tmp_path / "site", s).build(deals=None, feed_cfg=CFG)
+    page = (out / "deals" / "index.html").read_text()
+    assert "awinmid=128157" in page and "awinmid=30681" in page
+    assert 'rel="sponsored nofollow noopener"' in page and "How we make money" in page
