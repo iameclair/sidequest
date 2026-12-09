@@ -2,6 +2,7 @@
 
   python -m snapinsight build-site [--out _site] [--sample]
   python -m snapinsight snapshot [--sample] [--feed PATH] [--date YYYY-MM-DD] [--data-dir data]
+  python -m snapinsight check-content [paths...] [--data-dir data] [--today YYYY-MM-DD] [--site-dir DIR]
 """
 
 from __future__ import annotations
@@ -128,6 +129,32 @@ def cmd_snapshot(args) -> int:
     return 0
 
 
+def cmd_check_content(args) -> int:
+    """Run the content checker. Exit 1 if any page fails, printing 'path: rule: reason' lines."""
+    from datetime import date, datetime, timezone
+
+    from .content.checker import DEFAULT_DIRS, Checker, Settings
+
+    try:
+        today = date.fromisoformat(args.today) if args.today else datetime.now(timezone.utc).date()
+    except ValueError:
+        log.error("--today must look like 2026-12-09, got %r", args.today)
+        return 2
+    paths = [Path(p) for p in args.paths] or [CONTENT_DIR / d for d in DEFAULT_DIRS]
+    roots = [CONTENT_DIR] + ([SAMPLE_CONTENT_DIR] if any("sample" in p.parts for p in paths) else [])
+    checker = Checker(data_dir=Path(args.data_dir), today=today, settings=Settings.load(),
+                      price_rises=PRICE_RISES_CONFIG, site_dir=Path(args.site_dir) if args.site_dir else None,
+                      content_roots=roots)
+    failures = checker.check_paths(paths)
+    for f in failures:
+        print(f)
+    if failures:
+        print(f"{len(failures)} problem(s) found: content is blocked.", file=sys.stderr)
+        return 1
+    print("Content checks passed.")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     parser = argparse.ArgumentParser(prog="snapinsight")
@@ -146,6 +173,13 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--data-dir", default="data")
     p.add_argument("--events-out", help="also write the list of changes to this JSON file")
     p.set_defaults(func=cmd_snapshot)
+
+    p = sub.add_parser("check-content", help="check guides and posts: facts, links, claims, housekeeping")
+    p.add_argument("paths", nargs="*", help="files or folders (default: content/guides and content/posts)")
+    p.add_argument("--data-dir", default=str(ROOT / "data"), help="where snapshots and published.json live")
+    p.add_argument("--today", help="treat this as today, YYYY-MM-DD (default: today, UTC)")
+    p.add_argument("--site-dir", help="a built site folder: internal links must exist there")
+    p.set_defaults(func=cmd_check_content)
 
     args = parser.parse_args(argv)
     return args.func(args)

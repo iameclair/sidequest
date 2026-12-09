@@ -5,7 +5,9 @@ description: A sample price alert past its end date, used to test the "This deal
 type: price_alert
 published: 2020-01-02
 expires: 2020-01-31
-facts: []
+event: price_drop
+facts:
+  - {deal: "1005", snapshot: "2026-12-08"}
 ---
 This is sample content used to test the site build.
 

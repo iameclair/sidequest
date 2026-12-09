@@ -21,3 +21,5 @@ jobs:
       - run: pytest -q
       - name: Site builds from sample data
         run: python -m snapinsight build-site --sample --out _site
+      - name: Content checks (facts, links, claims, housekeeping)
+        run: python -m snapinsight check-content
