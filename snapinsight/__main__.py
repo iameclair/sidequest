@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SAMPLE_FEED = ROOT / "sample" / "deals_feed_sample.csv"
 CONTENT_DIR = ROOT / "content"
 SAMPLE_CONTENT_DIR = ROOT / "sample" / "content"
+CONFIG_DIR = ROOT / "config"
 DEALS_CONFIG = ROOT / "config" / "deals.yml"
 PRICE_RISES_CONFIG = ROOT / "config" / "price_rises.yml"
 PROVIDERS_CONFIG = ROOT / "config" / "providers.yml"
@@ -197,9 +198,12 @@ def cmd_check_content(args) -> int:
         return 2
     paths = [Path(p) for p in args.paths] or [CONTENT_DIR / d for d in DEFAULT_DIRS]
     roots = [CONTENT_DIR] + ([SAMPLE_CONTENT_DIR] if any("sample" in p.parts for p in paths) else [])
+    sample_paths = any("sample" in p.parts for p in paths)
     checker = Checker(data_dir=Path(args.data_dir), today=today, settings=Settings.load(),
                       price_rises=PRICE_RISES_CONFIG, site_dir=Path(args.site_dir) if args.site_dir else None,
-                      content_roots=roots)
+                      content_roots=roots,
+                      name_config_dirs=[CONFIG_DIR] + ([ROOT / "sample"] if sample_paths else []),
+                      name_data_dirs=[ROOT / "sample" / "data"] if sample_paths else [])
     failures = checker.check_paths(paths)
     for f in failures:
         print(f)
@@ -257,8 +261,12 @@ def cmd_agent(args) -> int:
 
     news = [] if (args.sample or args.no_news) else fetch_feeds(cfg.news_feeds)
     roots = [content_dir] + ([CONTENT_DIR] if content_dir != CONTENT_DIR else [])
+    from .content.names import known_provider_names
+    names = known_provider_names(config_dirs=[CONFIG_DIR] + ([ROOT / "sample"] if args.sample else []),
+                                 data_dirs=[data_dir])
     result = run_agent(data_dir=data_dir, content_dir=content_dir, today=today, cfg=cfg, writer=writer,
-                       price_rises=PRICE_RISES_CONFIG, news_items=news, dry_run=args.dry_run, content_roots=roots)
+                       price_rises=PRICE_RISES_CONFIG, news_items=news, dry_run=args.dry_run, content_roots=roots,
+                       provider_names=sorted(names.values(), key=str.casefold))
 
     if args.dry_run:
         print("DRY RUN: nothing is written.")

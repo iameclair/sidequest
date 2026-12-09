@@ -60,6 +60,20 @@ deals:
 providers:
   - name: Example Fibre Ltd
     address_checker_url: https://example.com/example-fibre/check-your-address
+    # All three facts confirmed: the full "What you get" strip. Sample values only.
+    facts:
+      network:
+        value: Its own fibre network (sample data)
+        source_url: https://example.com/example-fibre/network
+        checked_on: 2026-11-20
+      cgnat:
+        value: Does not use CGNAT by default (sample data)
+        source_url: https://example.com/example-fibre/cgnat
+        checked_on: 2026-11-20
+      router:
+        value: Wi-Fi router included at no extra cost (sample data)
+        source_url: https://example.com/example-fibre/router
+        checked_on: 2026-11-20
     towns:
       - town: Sampleton
         source_url: https://example.com/example-fibre/where-we-are
@@ -69,6 +83,20 @@ providers:
         checked_on: 2026-11-20
   - name: Sample Broadband Co
     address_checker_url: https://example.com/sample-broadband/check
+    # One confirmed fact, one stale (left out), one empty placeholder (left out). Sample values only.
+    facts:
+      network:
+        value: Rents the Openreach network (sample data)
+        source_url: https://example.com/sample-broadband/network
+        checked_on: 2026-11-20
+      cgnat:
+        value: Out-of-date sample value that must not show
+        source_url: https://example.com/sample-broadband/cgnat
+        checked_on: 2026-06-01
+      router:
+        value:
+        source_url:
+        checked_on:
     towns:
       - town: Sampleton
         source_url: https://example.com/sample-broadband/coverage

@@ -307,3 +307,19 @@ h1 .line { display: inline-block; }
 /* Price changes page: reuses table.deals; the old price is quieter than the new one */
 table.changes .price.move .was { font-weight: 400; font-size: 1rem; color: var(--muted); letter-spacing: 0; }
 table.changes td[data-label="Date"] { white-space: nowrap; }
+
+/* News callout "What this means for your bill": a plain ruled box with a navy top rule, no side stripe (see brand.md) */
+.bill-callout { margin: 0 0 32px; padding: 16px; background: var(--card); border: 1px solid var(--line-strong); border-top: 2px solid var(--ink); }
+.callout-title { font-size: 1.25rem; margin: 0 0 8px; }
+.callout-list { list-style: none; margin: 0; padding: 0; }
+.callout-list li { padding: 12px 0 0; margin: 12px 0 0; border-top: 1px solid var(--line); }
+.callout-list li:first-child { padding-top: 0; margin-top: 0; border-top: 0; }
+.callout-text { margin: 0 0 4px; font-size: 1rem; line-height: 1.5; color: var(--ink); max-width: 46rem; }
+.callout-meta { margin: 0; font-size: 0.8125rem; color: var(--muted); }
+.callout-link { margin: 0; font-size: 0.9375rem; }
+.callout-link a { display: inline-block; padding: 8px 0 0; color: var(--accent-dark); }
+.strip-note { margin: -16px 0 32px; }
+
+/* Secondary table label such as "Symmetrical": quiet text, never the data-badge colour (see brand.md) */
+table.deals .sub.sym { color: var(--ink-2); font-weight: 600; }
+@media (max-width: 600px) { table.deals td .v .sub.sym { display: block; margin-left: 0; } }

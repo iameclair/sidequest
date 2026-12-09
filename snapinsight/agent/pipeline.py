@@ -17,6 +17,7 @@ from pathlib import Path
 from ..content.checker import Checker, Settings, load_published
 from ..content.facts import find_numbers
 from ..content.loader import load_content
+from ..content.names import known_provider_names
 from ..history.diff import PRICE_DROP, diff_snapshots
 from ..history.stats import item_stats
 from ..history.store import latest_before, load_history, load_snapshot
@@ -84,7 +85,9 @@ class AgentResult:
                     f"unchanged, and the checker has passed.\n\n{self._publish_note()}\n")
         facts_json = json.dumps((self.facts or {}), indent=2, ensure_ascii=False)
         note = ("News posts always need a human decision: check the source link and that the take does not go "
-                "beyond it." if self.post_type == NEWS else
+                "beyond it. If the front matter has `affects` and `callout`, the callout will show on those "
+                "providers' deal pages as \"What this means for your bill\" for the number of days set by "
+                "`callout_days`: read it too." if self.post_type == NEWS else
                 "Check each number in the draft against the facts below. The checker has already confirmed that "
                 "every price, allowance and contract length matches the stored snapshots.")
         return (f"Draft `{self.post_type}` written by the content agent.\n\n**Why now:** {self.job.reason}\n\n{note}\n\n"
@@ -173,7 +176,9 @@ def _expire_deal(job: Job, *, data_dir: Path, content_dir: Path, today: date, cf
 
 def run_agent(*, data_dir: Path, content_dir: Path, today: date, cfg: AgentConfig, writer,
               price_rises: Path, news_items: list[NewsItem] | None = None, dry_run: bool = True,
-              checker_settings: Settings | None = None, content_roots: list[Path] | None = None) -> AgentResult:
+              checker_settings: Settings | None = None, content_roots: list[Path] | None = None,
+              provider_names: list[str] | None = None) -> AgentResult:
+    """`provider_names`: the names a news post's `affects` may use (default: config/ plus the newest snapshot)."""
     data_dir, content_dir = Path(data_dir), Path(content_dir)
     if agent_paused():  # the kill switch: no editor, no model, no files
         log.warning("AGENT_PAUSED is set: the agent does nothing")
@@ -195,9 +200,13 @@ def run_agent(*, data_dir: Path, content_dir: Path, today: date, cfg: AgentConfi
 
     rises = load_price_rises(price_rises)
     content = load_content(content_dir) if content_dir.is_dir() else None
-    facts = build_facts(job, today=today, stats=stats, rises=rises, guides=content.guides if content else [])
+    if provider_names is None:
+        provider_names = sorted(known_provider_names(data_dirs=[data_dir]).values(), key=str.casefold)
+    facts = build_facts(job, today=today, stats=stats, rises=rises, guides=content.guides if content else [],
+                        provider_names=provider_names)
     checker = Checker(data_dir=data_dir, today=today, settings=checker_settings or Settings.load(),
-                      price_rises=price_rises, content_roots=content_roots or [content_dir])
+                      price_rises=price_rises, content_roots=content_roots or [content_dir],
+                      known_names=set(provider_names))
     peers = content.posts if content else []
 
     result = AgentResult(BLOCKED, job, facts=facts, post_type=job.post_type, slug_date=today.isoformat())

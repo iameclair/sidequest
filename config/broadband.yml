@@ -78,6 +78,40 @@ deals: []
 #         source_url: https://example.com/where-we-are
 #         checked_on: 2026-01-01
 #
+# ---------------------------------------------------------------------------------------------
+# facts: optional, inside a provider entry. Sourced facts shown in the "What you get" strip on
+# /broadband/provider/<provider>/. Each fact is { value, source_url, checked_on }:
+#
+#   network   Whose cables the broadband runs on, in plain English: "Openreach", "CityFibre" or
+#             "Its own network". Use the provider's own wording.
+#   cgnat     Whether the provider shares one public internet address between many customers
+#             (CGNAT) by default, and whether it offers a public address. One or two plain sentences.
+#   router    A plain summary of the router supplied, e.g. whether one is included.
+#
+# Leave a fact out, or leave its value empty, when you have not read it on the provider's own site:
+# nothing is guessed and nothing is shown. A fact needs a value, a source_url (the page you read) and
+# a checked_on date (YYYY-MM-DD); after 120 days it counts as "not confirmed" and is not shown, so
+# re-read the page and update the date. No strip at all appears when no fact is confirmed.
+# Shape (made-up values, NOT loaded because it is commented out); add it under a provider entry:
+#
+#   - name: Example Fibre Ltd
+#     facts:
+#       network:
+#         value: ""            # e.g. what the provider's own page says about its network
+#         source_url: ""       # the provider's page you read
+#         checked_on: ""       # YYYY-MM-DD
+#       cgnat:
+#         value: ""
+#         source_url: ""
+#         checked_on: ""
+#       router:
+#         value: ""
+#         source_url: ""
+#         checked_on: ""
+#
+# "Symmetrical" in the tables is NOT a fact you fill in: it is shown automatically when a deal's
+# upload_mbps equals its download_mbps.
+#
 # Towns to start with (see config/broadband_areas.yml). Check each provider's coverage page
 # before listing a town; do not list one from memory:
 # Reading, York, Oxford, Cambridge, Bristol, Manchester, Leeds, Newcastle upon Tyne, Glasgow,

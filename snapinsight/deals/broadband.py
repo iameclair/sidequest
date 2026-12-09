@@ -9,6 +9,9 @@ Rules (the same honesty rules as the rest of the site):
 - Nothing is guessed. An entry missing any required field is ignored and logged.
 - An entry last checked more than 120 days ago counts as "not confirmed": it is left out of every
   table and logged as a warning. The same goes for a provider's "we cover this town" record.
+- A provider may carry sourced facts about its network, CGNAT and router (`facts` in the providers list). Each
+  has a value, a `source_url` and a `checked_on`; one that is empty, unsourced or over 120 days old is "not
+  confirmed" and is never shown. The "Symmetrical" label is worked out from a deal's own two speeds, not stored.
 - Availability depends on the exact address. Nothing here says a deal is available anywhere.
 """
 
@@ -23,6 +26,7 @@ from typing import Protocol
 
 import yaml
 
+from ..content.providers import ProviderFact, StripFact, _fact
 from .broadband_areas import AreaFigures, load_areas
 from .feed import slugify
 
@@ -32,6 +36,12 @@ STALE_AFTER_DAYS = 120  # same rule as config/price_rises.yml and config/provide
 
 FULL_FIBRE, PART_FIBRE, CABLE = "full fibre", "part fibre", "cable"
 TECHNOLOGIES = (FULL_FIBRE, PART_FIBRE, CABLE)
+
+# The provider facts shown in the "What you get" strip on /broadband/provider/<slug>/, in display order, with the
+# short label a visitor sees. `network` is who owns the cables ("Openreach", "CityFibre", "own network"), `cgnat`
+# says whether the provider shares one internet address between many customers and whether a public one is
+# offered, `router` summarises the router supplied. Unconfirmed facts are left out of the strip altogether.
+FACT_FIELDS = [("network", "Network"), ("cgnat", "CGNAT"), ("router", "Router")]
 
 # /broadband/<word>/ pages that already mean something else: a town with one of these names
 # would clash with them, so it is skipped (and logged).
@@ -88,6 +98,11 @@ class BroadbandDeal:
         return slugify(self.provider)
 
     @property
+    def is_symmetrical(self) -> bool:
+        """Upload speed equals download speed. Worked out from the deal's own stored speeds, never stored."""
+        return self.upload_mbps == self.download_mbps
+
+    @property
     def is_full_fibre(self) -> bool:
         return self.technology == FULL_FIBRE
 
@@ -133,10 +148,16 @@ class BroadbandProvider:
     name: str
     address_checker_url: str = ""  # the provider's own "check your address" page
     towns: list[ProviderTown] = field(default_factory=list)
+    facts: dict[str, ProviderFact] = field(default_factory=dict)  # confirmed only (see FACT_FIELDS)
 
     @property
     def slug(self) -> str:
         return slugify(self.name)
+
+    def strip_facts(self) -> list[StripFact]:
+        """Confirmed facts for the "What you get" strip, in display order. Empty means no strip at all."""
+        return [StripFact(label, self.facts[key].value, self.facts[key].source_url, self.facts[key].checked_on)
+                for key, label in FACT_FIELDS if key in self.facts]
 
 
 class BroadbandFeedLoader(Protocol):
@@ -310,7 +331,28 @@ def _parse_provider(item: dict, today: date) -> BroadbandProvider:
                         name, town.town, town.checked_on, STALE_AFTER_DAYS)
             continue
         towns.append(town)
-    return BroadbandProvider(name=name, address_checker_url=checker, towns=towns)
+    facts: dict[str, ProviderFact] = {}
+    raw_facts = item.get("facts") or {}
+    if not isinstance(raw_facts, dict):
+        log.warning("Ignoring facts for %s in broadband.yml: must be a list of name: value lines", name)
+        raw_facts = {}
+    known = dict(FACT_FIELDS)
+    for key, body in raw_facts.items():
+        if key not in known:
+            log.warning("Ignoring unknown fact %r for %s in broadband.yml (known: %s)", key, name, ", ".join(known))
+            continue
+        fact = _fact(body, name, key)  # None for an empty placeholder or an incomplete entry
+        if fact is None:
+            continue
+        if fact.checked_on > today:
+            log.warning("Ignoring fact %s.%s in broadband.yml: checked_on is in the future", name, key)
+            continue
+        if fact.is_stale(today):
+            log.warning("Broadband fact %s.%s was last checked on %s (over %d days ago): not confirmed, left out",
+                        name, key, fact.checked_on, STALE_AFTER_DAYS)
+            continue
+        facts[key] = fact
+    return BroadbandProvider(name=name, address_checker_url=checker, towns=towns, facts=facts)
 
 
 def load_broadband(path: Path, today: date, areas_path: Path | None = None,

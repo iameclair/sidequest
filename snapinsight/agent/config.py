@@ -25,6 +25,7 @@ class AgentConfig:
     max_model_calls_per_day: int = 2
     news_feeds: list[str] = field(default_factory=list)
     news_keywords: list[str] = field(default_factory=list)
+    callout_days: int = 90  # how long a news callout stays on deal pages
 
     @classmethod
     def load(cls, path: Path | None = None) -> "AgentConfig":
@@ -47,4 +48,5 @@ class AgentConfig:
             max_model_calls_per_day=int(raw.get("max_model_calls_per_day", base.max_model_calls_per_day)),
             news_feeds=[str(u) for u in raw.get("news_feeds") or []],
             news_keywords=[str(k) for k in raw.get("news_keywords") or []],
+            callout_days=int(raw.get("callout_days", base.callout_days)),
         )

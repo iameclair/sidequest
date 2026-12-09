@@ -6,7 +6,7 @@
     {% for d in deals %}
     <tr role="row">
       <th scope="row" role="rowheader" class="plan" data-label="Package"><span class="plan-name">{{ d.package }}</span><span class="sub">{{ d.provider }} · {{ d.technology | capitalize }}</span><span class="sub">Checked {{ d.checked_on.isoformat() | shortdate }} on <a href="{{ d.source_url }}" rel="noopener" target="_blank">the provider's site</a></span></th>
-      <td role="cell" data-label="Speed"><span class="v">{{ d.download_label }} down<span class="sub">{{ d.upload_label }} up</span>{% if "Fastest" in tb.get(d.id, []) %}<ul class="badges"><li class="badge">Fastest</li></ul>{% endif %}</span></td>
+      <td role="cell" data-label="Speed"><span class="v">{{ d.download_label }} down<span class="sub">{{ d.upload_label }} up</span>{% if d.is_symmetrical %}<span class="sub sym">Symmetrical</span>{% endif %}{% if "Fastest" in tb.get(d.id, []) %}<ul class="badges"><li class="badge">Fastest</li></ul>{% endif %}</span></td>
       <td role="cell" data-label="Contract"><span class="v">{{ d.contract_label }}</span></td>
       <td role="cell" class="num price-cell" data-label="Per month">{{ price_cell(d, {d.id: tb.get(d.id, []) | reject("equalto", "Fastest") | list}) }}</td>
       <td role="cell" class="num total-cell" data-label="Total over contract"><span class="v">{{ total_cell(d) }}</span></td>

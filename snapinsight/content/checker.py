@@ -4,7 +4,7 @@
 
 Every problem is a `Failure(path, rule, reason)`, printed as "path: rule: reason".
 Rules: front-matter, shortcode, facts, numbers, links, claims, disclosure, expires, event, duplicate,
-repeat, news-source, news-quote. See docs/build-plan.md (phase 4) and config/agent.yml.
+repeat, news-source, news-quote, affects, callout. See docs/build-plan.md (phase 4) and config/agent.yml.
 
 Interpretations worth knowing:
 - Shortcode output ({{ deal_table(...) }}) is live data from the build, so it is not text the
@@ -16,6 +16,11 @@ Interpretations worth knowing:
   routes the builder generates: fixed pages, guide and news pages from the content being
   checked (and content/), deal pages from config/deals.yml and the cited snapshots' networks and
   destinations. Run with `--site-dir _site` for the exact answer.
+- News callouts: `affects` (provider or network names) and `callout` (one or two plain sentences) are for
+  news posts only. Every `affects` name must be a name the site knows (content/names.py: the config files and
+  the newest snapshot), and an unknown name FAILS rather than warns, because a typo would otherwise make a
+  callout that silently never shows. A `callout` may contain no figures at all (no £, GB, MB, Mbps, months,
+  days or percentages): a computer cannot verify a figure in it, so none is allowed. The claims rule applies.
 - published.json is the log of pages already live. A page is "the entry itself" when slug, title
   and published date all match, so re-running on published content passes; the same slug or title
   on a different page fails.
@@ -23,6 +28,7 @@ Interpretations worth knowing:
 
 from __future__ import annotations
 
+import difflib
 import json
 import re
 from dataclasses import dataclass
@@ -36,7 +42,9 @@ from ..deals.feed import FeedConfig, slugify
 from ..history.store import load_snapshot
 from ..pricing.true_cost import load_price_rises
 from .facts import FactSet, build_factset, load_fact_records, unsupported_numbers
+from .callouts import callout_problems
 from .loader import ContentError, Page, load_page, split_front_matter
+from .names import known_provider_names
 from .shortcodes import _ALLOWED, _CALL_RE, _parse_args
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -129,7 +137,9 @@ def find_quotes(body: str) -> list[str]:
 class Checker:
     def __init__(self, *, data_dir: Path, today: date, settings: Settings | None = None,
                  price_rises: Path | None = None, site_dir: Path | None = None,
-                 content_roots: list[Path] | None = None, template_dir: Path | None = None):
+                 content_roots: list[Path] | None = None, template_dir: Path | None = None,
+                 known_names: dict[str, str] | set[str] | None = None,
+                 name_config_dirs: list[Path] | None = None, name_data_dirs: list[Path] | None = None):
         self.data_dir = Path(data_dir)
         self.today = today
         self.settings = settings or Settings.load()
@@ -139,6 +149,16 @@ class Checker:
         self.template_dir = Path(template_dir or ROOT / "templates")
         self.published = load_published(self.data_dir)
         self._deal_routes: set[str] | None = None
+        # Names `affects` may use. Pass `known_names` directly, or let them be read from the config folders
+        # (default: config/) and from the newest snapshot in the data folder.
+        self._known_names = known_names
+        self.name_config_dirs = name_config_dirs
+        self.name_data_dirs = name_data_dirs or []
+
+    def known_names(self) -> set[str]:
+        if self._known_names is None:
+            self._known_names = known_provider_names(config_dirs=self.name_config_dirs, data_dirs=[self.data_dir, *self.name_data_dirs])
+        return {str(n).strip().casefold() for n in self._known_names}
 
     # -- routes ----------------------------------------------------------------------------
     def _route_exists(self, path: str, extra: set[str]) -> bool:
@@ -240,7 +260,7 @@ class Checker:
                     fail("numbers", f"{written} is not in the cited facts or derivable from them")
 
         # claims
-        text = "\n".join([page.title, page.description, prose(page.body)])
+        text = "\n".join([page.title, page.description, page.callout, prose(page.body)])
         for phrase in self.settings.banned_claims:
             if _phrase_regex(phrase).search(text):
                 fail("claims", f"banned claim {phrase!r}")
@@ -257,6 +277,9 @@ class Checker:
         if page.type == "price_alert" and not meta.get("event"):
             fail("event", "a price_alert needs an 'event' (for example price_drop)")
         fails += self._duplicates(page, name, peers or [], meta)
+
+        # news impact callout
+        self._callout(page, fail)
 
         # news
         if page.type == "news":
@@ -312,6 +335,25 @@ class Checker:
                                        f"({e_slug}) within {self.settings.repeat_window_days} days"))
                     break
         return out
+
+    def _callout(self, page: Page, fail) -> None:
+        if not (page.affects or page.callout):
+            return
+        if page.type != "news":
+            fail("affects", "'affects' and 'callout' are only for news posts")
+            return
+        if page.callout and not page.affects:
+            fail("affects", "a 'callout' needs an 'affects' list, or it is never shown")
+        known = self.known_names()
+        for entry in page.affects:
+            if entry.strip().casefold() not in known:
+                close = difflib.get_close_matches(entry.strip().casefold(), sorted(known), n=1)
+                hint = f" (did you mean {close[0]!r}?)" if close else ""
+                fail("affects", f"{entry!r} is not a provider or network name the site knows{hint}; use a name "
+                                f"from the feed, config/providers.yml or config/broadband.yml")
+        if page.callout:
+            for problem in callout_problems(page.callout):
+                fail("callout", problem)
 
     def _news(self, page: Page, source_url: str, body: str, fail) -> None:
         if not source_url.startswith(("http://", "https://")):

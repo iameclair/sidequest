@@ -78,7 +78,7 @@ def test_rss_is_valid_with_absolute_links(tmp_path):
     root = ET.parse(site / "feed.xml").getroot()
     assert root.tag == "rss" and root.get("version") == "2.0"
     items = root.findall("./channel/item")
-    assert len(items) == 2
+    assert len(items) == 3  # the expired alert, the live alert and the news post with a callout
     for item in items:
         assert item.findtext("link").startswith("https://snapinsight.co.uk/news/")
         assert parsedate_to_datetime(item.findtext("pubDate")).year >= 2020

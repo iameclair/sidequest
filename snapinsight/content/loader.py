@@ -53,6 +53,8 @@ class Page:
     event: str = ""
     source_url: str = ""
     draft: bool = False
+    affects: list[str] = field(default_factory=list)
+    callout: str = ""
 
     @property
     def path(self) -> str:
@@ -130,13 +132,21 @@ def load_page(path: Path, kind: str) -> Page:
     related = meta.get("related") or []
     if isinstance(related, str):
         related = [related]
+    affects = meta.get("affects") or []
+    if isinstance(affects, str):
+        affects = [affects]
+    if not isinstance(affects, list) or not all(isinstance(a, str) and a.strip() for a in affects):
+        raise ContentError(f"{source}: 'affects' must be a list of provider or network names")
+    callout = meta.get("callout") or ""
+    if not isinstance(callout, str):
+        raise ContentError(f"{source}: 'callout' must be text")
     return Page(kind=kind, title=str(meta["title"]), slug=slug, description=str(meta["description"]),
                 type=ptype, published=published, updated=updated,
                 author=str(meta.get("author") or DEFAULT_AUTHOR),
                 body=body.strip() + "\n", targets_search=str(meta.get("targets_search") or ""),
                 expires=expires, facts=facts, related=[str(r) for r in related], source=source,
                 event=str(meta.get("event") or ""), source_url=str(meta.get("source_url") or ""),
-                draft=draft)
+                draft=draft, affects=[a.strip() for a in affects], callout=" ".join(callout.split()))
 
 
 def load_content(root: Path | list[Path], include_drafts: bool = False) -> ContentSet:

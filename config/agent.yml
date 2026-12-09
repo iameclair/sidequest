@@ -60,6 +60,11 @@ caps:
 # two notable price drops happened in the last 7 days and no round-up went out in the last 6.
 roundup_weekday: monday
 
+# How many days a news post's "What this means for your bill" callout stays on deal pages, counted from
+# the post's `published` date. Older news posts stay online but their callout is no longer shown. A page
+# shows at most 2 callouts, newest first. See content/posts/README.md for the `affects` and `callout` fields.
+callout_days: 90
+
 # A price alert is marked as expiring this many days after it is published.
 price_alert_days: 14
 
