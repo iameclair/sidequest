@@ -20,6 +20,7 @@ from ..content import ContentSet, Page
 from ..content.shortcodes import ShortcodeRenderer
 from ..deals.broadband import BroadbandData
 from ..deals.esim import TravelEsim, group_by_destination
+from .table_badges import table_badges
 from ..deals.feed import Deal, FeedConfig, apply_filters, slugify
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -38,6 +39,7 @@ def _env() -> Environment:
     env.filters["thousands"] = lambda v: f"{v:,}"
     env.filters["shortdate"] = lambda v: datetime.fromisoformat(v).strftime("%-d %b") if v else ""
     env.filters["nicedate"] = lambda v: datetime.fromisoformat(v).strftime("%a %-d %b") if v else ""
+    env.globals["table_badges"] = table_badges
     return env
 
 

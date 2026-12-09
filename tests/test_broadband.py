@@ -165,7 +165,7 @@ def test_sample_pages(tmp_path):
                     "broadband/provider/sample-broadband-co", "broadband/provider/pretend-cable-ltd",
                     "broadband/sampleton", "broadband/madeupham", "broadband/dataville"}
     index = page_text(site, "broadband")
-    prices = [float(p) for p in re.findall(r'class="num">\s*<strong>£([\d.]+)', index)]  # monthly prices, in table order
+    prices = [float(p) for p in re.findall(r'<span class="price">£([\d.]+)', index)]  # monthly prices, in table order
     assert len(prices) == 5 and prices == sorted(prices)  # cheapest first
     ff = page_text(site, "broadband/full-fibre")
     assert "Fibre 500" in ff and "Fibre Gigabit" in ff and "Cable 200" not in ff and "Fibre 70" not in ff

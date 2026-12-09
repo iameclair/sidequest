@@ -1,16 +1,19 @@
-<div class="scroll"><table class="deals">
-  <thead><tr>{% if show_destination %}<th>Destination</th>{% endif %}<th>Plan</th><th>Data</th><th>Valid for</th><th class="num">Price</th><th class="num">Per GB</th>{% if not no_links %}<th></th>{% endif %}</tr></thead>
-  <tbody>
+{% from "_cells.html" import badge_list, table_key %}
+{% set tb = table_badges("esim", esims) %}
+<div class="scroll scroll-table"><table class="deals" role="table">
+  <thead role="rowgroup"><tr role="row">{% if show_destination %}<th scope="col" role="columnheader">Destination</th>{% endif %}<th scope="col" role="columnheader">Plan</th><th scope="col" role="columnheader">Data</th><th scope="col" role="columnheader">Valid for</th><th scope="col" role="columnheader" class="num">Price</th><th scope="col" role="columnheader" class="num">Per GB</th>{% if not no_links %}<th scope="col" role="columnheader"><span class="sr-only">Link</span></th>{% endif %}</tr></thead>
+  <tbody role="rowgroup">
     {% for e in esims %}
-    <tr>
-      {% if show_destination %}<td>{{ e.destination }}</td>{% endif %}
-      <td>{{ e.name }}<br><span class="muted">{{ e.merchant }}</span></td>
-      <td>{{ e.data_label }}</td>
-      <td>{{ e.validity_label }}</td>
-      <td class="num"><strong>{{ e.price | gbp }}</strong></td>
-      <td class="num">{% if e.price_per_gb %}{{ e.price_per_gb | gbp }}{% else %}–{% endif %}</td>
-      {% if not no_links %}<td><a class="btn btn-small" href="{{ e.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>{% endif %}
+    <tr role="row">
+      {% if show_destination %}<td role="cell" data-label="Destination"><span class="v">{{ e.destination }}</span></td>{% endif %}
+      <th scope="row" role="rowheader" class="plan" data-label="Plan"><span class="plan-name">{{ e.name }}</span><span class="sub">{{ e.merchant }}</span></th>
+      <td role="cell" data-label="Data"><span class="v">{{ e.data_label }}</span></td>
+      <td role="cell" data-label="Valid for"><span class="v">{{ e.validity_label }}</span></td>
+      <td role="cell" class="num price-cell" data-label="Price"><span class="price">{{ e.price | gbp }}</span>{{ badge_list(tb.get(e.id, [])) }}</td>
+      <td role="cell" class="num total-cell" data-label="Per GB"><span class="v">{% if e.price_per_gb %}{{ e.price_per_gb | gbp }}{% else %}<span class="sub">n/a</span>{% endif %}</span></td>
+      {% if not no_links %}<td role="cell" class="act"><a class="btn btn-small" href="{{ e.url }}" rel="sponsored nofollow noopener" target="_blank">See deal<span class="sr-only"> for {{ e.name }}</span></a></td>{% endif %}
     </tr>
     {% endfor %}
   </tbody>
 </table></div>
+{{ table_key(tb, "esim") }}

@@ -12,6 +12,8 @@
   --accent-dark: #0b5f54;
   --accent-tint: #d5ebe7;
   --accent-ink: #ffffff;
+  --badge-bg: #7a4300;
+  --badge-ink: #ffffff;
   --display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   font-family: var(--body);
@@ -67,7 +69,7 @@ section { margin-bottom: 56px; }
 .section-head { display: flex; flex-direction: column; gap: 6px; margin-bottom: 24px; }
 .section-head h2 { margin: 0; }
 .section-head p { margin: 0; max-width: 40em; }
-.table-note { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 46em; }
+.table-note { margin: 10px 0 16px; font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 46em; }
 /* Full-bleed band without causing horizontal scroll */
 .band { background: var(--card); box-shadow: 0 0 0 100vmax var(--card); clip-path: inset(0 -100vmax); padding: 48px 0; }
 .prose { max-width: 720px; }
@@ -122,13 +124,59 @@ section { margin-bottom: 56px; }
 .btn-block { display: flex; width: 100%; }
 .btn-small { padding: 6px 12px; font-size: 0.875rem; white-space: nowrap; min-height: 36px; }
 
-/* Tables */
+/* Tables (generic) */
 table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
 th { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); background: #fafaf8; }
 th.num { text-align: right; }
 tr:last-child td, tr:last-child th { border-bottom: none; }
 .scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Deal tables: one markup, a table on desktop and stacked cards on phones (see brand.md) */
+.scroll-table { margin-top: 16px; max-height: min(75vh, 720px); overflow: auto; background: var(--card); border: 1px solid var(--line-strong); border-top: 2px solid var(--ink); border-radius: 0; }
+table.deals { border: 0; border-radius: 0; overflow: visible; border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+table.deals th, table.deals td { padding: 8px 12px; border-bottom: 1px solid var(--line); line-height: 1.35; vertical-align: top; }
+table.deals tbody tr:last-child > * { border-bottom: 0; }
+table.deals thead th { position: sticky; top: 0; z-index: 2; background: #f1f1ec; color: var(--ink-2); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+table.deals tbody th.plan { font-family: var(--body); font-size: 0.9375rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); background: transparent; min-width: 13rem; }
+table.deals tbody tr:hover > * { background: #fafaf8; }
+table.deals .plan-name { display: block; }
+table.deals .sub { display: block; font-size: 0.8125rem; font-weight: 400; color: var(--muted); }
+table.deals .sub a { color: var(--accent-dark); }
+table.deals td.total-cell, table.deals th.plan { white-space: normal; }
+table.deals .price { display: block; font-family: var(--display); font-size: 1.375rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; color: var(--ink); white-space: nowrap; }
+table.deals .price .per { font-family: var(--body); font-size: 0.8125rem; font-weight: 400; letter-spacing: 0; color: var(--muted); margin-left: 2px; }
+table.deals .price-cell { min-width: 8.5rem; }
+table.deals td.total-cell { min-width: 9rem; font-size: 0.9375rem; color: var(--ink-2); }
+table.deals td.total-cell strong { font-weight: 600; }
+table.deals td { white-space: nowrap; }
+table.deals td.act { text-align: right; vertical-align: middle; }
+.num .badges { justify-content: flex-end; }
+.badges { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-start; }
+.badge { display: inline-block; background: var(--badge-bg); color: var(--badge-ink); font-family: var(--body); font-size: 0.75rem; font-weight: 600; line-height: 1; padding: 4px 6px; border-radius: 2px; white-space: nowrap; letter-spacing: 0.01em; }
+
+@media (max-width: 600px) {
+  .scroll-table { max-height: none; overflow: visible; background: transparent; border: 0; }
+  table.deals, table.deals tbody { display: block; background: transparent; }
+  table.deals thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  table.deals tbody tr { display: grid; grid-template-columns: 1fr; background: var(--card); border: 1px solid var(--line-strong); border-top: 2px solid var(--ink); margin: 0 0 16px; padding: 12px 12px 12px; }
+  table.deals tbody tr:hover > * { background: transparent; }
+  table.deals th, table.deals td, table.deals tbody tr:last-child > * { display: block; padding: 0; border: 0; text-align: left; }
+  table.deals tbody th.plan { min-width: 0; font-size: 1rem; }
+  table.deals .price-cell { order: 1; min-width: 0; text-align: left; padding: 8px 0 4px; }
+  table.deals .price { font-size: 2rem; }
+  table.deals .price-cell .badges { justify-content: flex-start; margin-top: 6px; }
+  table.deals td[data-label]:not(.price-cell) { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 0.9375rem; text-align: right; order: 2; }
+  table.deals td[data-label]:not(.price-cell)::before { content: attr(data-label); flex: none; font-size: 0.8125rem; color: var(--muted); text-align: left; }
+  table.deals td.total-cell { min-width: 0; }
+  table.deals td { white-space: normal; }
+  table.deals td .v { display: block; min-width: 0; }
+  table.deals td .v .sub { display: inline; margin-left: 4px; }
+  table.deals td .v .badges { margin-top: 4px; justify-content: flex-end; }
+  table.deals td.act { order: 3; margin-top: 12px; padding: 0; }
+  table.deals td.act .btn { display: flex; width: 100%; min-height: 48px; font-size: 1rem; }
+}
 
 /* Ranked tables with share bars */
 .cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -190,11 +238,7 @@ h1 .line { display: inline-block; }
 .figure-list .figure { font-size: 2rem; margin: 0; }
 .soon-tag { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 
-/* Price history notes in the deal tables */
-.price-low { font-size: 0.8125rem; font-weight: 600; color: var(--accent, #0f7b6c); }
-
 /* True cost column and calculator */
-td.total-cell { white-space: normal; min-width: 150px; font-size: 0.9375rem; }
 .calc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; max-width: 32rem; margin: 16px 0 24px; }
 .calc label { display: block; font-weight: 600; margin-bottom: 4px; }
 .calc .hint { display: block; font-weight: 400; font-size: 0.875rem; color: var(--muted); }
@@ -229,7 +273,6 @@ td.total-cell { white-space: normal; min-width: 150px; font-size: 0.9375rem; }
 .entry-list h2 a:hover { color: var(--accent); text-decoration: underline; }
 .entry-list p { margin: 0 0 6px; }
 .entry-list .eyebrow { margin-bottom: 4px; }
-.prose table.deals td:first-child { min-width: 11rem; }
 
 /* Draft preview banner (only seen with build-site --include-drafts) and provider facts */
 .draft-banner { background: #fff6dc; border: 1px solid #c9a227; color: #5c4a00; padding: 12px 16px; border-radius: 6px; margin: 0 0 24px; }
@@ -237,7 +280,7 @@ td.total-cell { white-space: normal; min-width: 150px; font-size: 0.9375rem; }
 .provider-fact .fact-source { white-space: nowrap; }
 
 /* Broadband */
-.broadband-table td:first-child { min-width: 10.5em; }
+.broadband-table tbody th.plan { min-width: 12rem; }
 .town-provider { margin: 0 0 20px; }
 .town-provider h3 { margin: 0 0 8px; }
 .town-provider .scroll { margin-top: 8px; }

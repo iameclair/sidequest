@@ -1,17 +1,18 @@
-{% from "_cells.html" import price_cell, total_cell %}
-<div class="scroll"><table class="deals">
-  <thead><tr><th>Plan</th><th>Network</th><th>Data</th><th>Contract</th><th class="num">Per month</th><th class="num">Total over contract</th>{% if not no_links %}<th></th>{% endif %}</tr></thead>
-  <tbody>
+{% from "_cells.html" import price_cell, total_cell, table_key %}
+{% set tb = table_badges("sim", deals) %}
+<div class="scroll scroll-table"><table class="deals" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Plan</th><th scope="col" role="columnheader">Data</th><th scope="col" role="columnheader">Contract</th><th scope="col" role="columnheader" class="num">Per month</th><th scope="col" role="columnheader" class="num">Total over contract</th>{% if not no_links %}<th scope="col" role="columnheader"><span class="sr-only">Link</span></th>{% endif %}</tr></thead>
+  <tbody role="rowgroup">
     {% for d in deals %}
-    <tr>
-      <td>{{ d.name }}</td>
-      <td>{{ d.network }}</td>
-      <td>{{ d.data_label }}</td>
-      <td>{{ d.contract_label }}</td>
-      <td class="num">{{ price_cell(d) }}</td>
-      <td class="num total-cell">{{ total_cell(d) }}</td>
-      {% if not no_links %}<td><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>{% endif %}
+    <tr role="row">
+      <th scope="row" role="rowheader" class="plan" data-label="Plan"><span class="plan-name">{{ d.name }}</span><span class="sub">{{ d.network }}</span></th>
+      <td role="cell" data-label="Data"><span class="v">{{ d.data_label }}</span></td>
+      <td role="cell" data-label="Contract"><span class="v">{{ d.contract_label }}</span></td>
+      <td role="cell" class="num price-cell" data-label="Per month">{{ price_cell(d, tb) }}</td>
+      <td role="cell" class="num total-cell" data-label="Total over contract"><span class="v">{{ total_cell(d) }}</span></td>
+      {% if not no_links %}<td role="cell" class="act"><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal<span class="sr-only"> for {{ d.name }}</span></a></td>{% endif %}
     </tr>
     {% endfor %}
   </tbody>
 </table></div>
+{{ table_key(tb, "sim") }}

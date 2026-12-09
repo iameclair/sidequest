@@ -1,16 +1,18 @@
-{% from "_cells.html" import price_cell, total_cell %}
-<div class="scroll"><table class="deals broadband-table">
-  <thead><tr><th>Package</th><th>Speed</th><th>Contract</th><th class="num">Per month</th><th class="num">Total over contract</th>{% if not no_links %}<th></th>{% endif %}</tr></thead>
-  <tbody>
+{% from "_cells.html" import price_cell, total_cell, table_key %}
+{% set tb = table_badges("broadband", deals) %}
+<div class="scroll scroll-table"><table class="deals broadband-table" role="table">
+  <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Package</th><th scope="col" role="columnheader">Speed</th><th scope="col" role="columnheader">Contract</th><th scope="col" role="columnheader" class="num">Per month</th><th scope="col" role="columnheader" class="num">Total over contract</th>{% if not no_links %}<th scope="col" role="columnheader"><span class="sr-only">Link</span></th>{% endif %}</tr></thead>
+  <tbody role="rowgroup">
     {% for d in deals %}
-    <tr>
-      <td><strong>{{ d.package }}</strong><br><span class="muted">{{ d.provider }} · {{ d.technology | capitalize }}</span><br><span class="muted">Checked {{ d.checked_on.isoformat() | shortdate }} on <a href="{{ d.source_url }}" rel="noopener" target="_blank">the provider's site</a></span></td>
-      <td>{{ d.download_label }} down<br><span class="muted">{{ d.upload_label }} up</span></td>
-      <td>{{ d.contract_label }}</td>
-      <td class="num">{{ price_cell(d) }}</td>
-      <td class="num total-cell">{{ total_cell(d) }}</td>
-      {% if not no_links %}<td><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>{% endif %}
+    <tr role="row">
+      <th scope="row" role="rowheader" class="plan" data-label="Package"><span class="plan-name">{{ d.package }}</span><span class="sub">{{ d.provider }} · {{ d.technology | capitalize }}</span><span class="sub">Checked {{ d.checked_on.isoformat() | shortdate }} on <a href="{{ d.source_url }}" rel="noopener" target="_blank">the provider's site</a></span></th>
+      <td role="cell" data-label="Speed"><span class="v">{{ d.download_label }} down<span class="sub">{{ d.upload_label }} up</span>{% if "Fastest" in tb.get(d.id, []) %}<ul class="badges"><li class="badge">Fastest</li></ul>{% endif %}</span></td>
+      <td role="cell" data-label="Contract"><span class="v">{{ d.contract_label }}</span></td>
+      <td role="cell" class="num price-cell" data-label="Per month">{{ price_cell(d, {d.id: tb.get(d.id, []) | reject("equalto", "Fastest") | list}) }}</td>
+      <td role="cell" class="num total-cell" data-label="Total over contract"><span class="v">{{ total_cell(d) }}</span></td>
+      {% if not no_links %}<td role="cell" class="act"><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal<span class="sr-only"> for {{ d.package }}</span></a></td>{% endif %}
     </tr>
     {% endfor %}
   </tbody>
 </table></div>
+{{ table_key(tb, "broadband") }}
