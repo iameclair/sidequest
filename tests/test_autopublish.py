@@ -156,7 +156,7 @@ Body line two with 12-23 inside.
 
 def test_expire_deal_post_changes_only_expires_and_updated():
     new = expire_deal_post(ALERT, date(2026, 12, 12))
-    assert "expires: 2026-12-12\n" in new and "updated: 2026-12-12\n" in new
+    assert "expires: 2026-12-11\n" in new and "updated: 2026-12-12\n" in new
     assert "published: 2026-12-09\n" in new and "expires: 2026-12-23" not in new
     old_lines, new_lines = ALERT.splitlines(), new.splitlines()
     assert len(old_lines) == len(new_lines)
@@ -198,14 +198,14 @@ def test_a_price_rise_expires_the_alert_and_the_result_passes_the_checker(alerte
 
     path = content / "posts" / f"{slug}.md"
     text = path.read_text()
-    assert "expires: 2026-12-10\n" in text and "updated: 2026-12-10\n" in text and "published: 2026-12-09\n" in text
+    assert "expires: 2026-12-09\n" in text and "updated: 2026-12-10\n" in text and "published: 2026-12-09\n" in text
     # the real checker, run independently, is happy with the file on disk
     checker = Checker(data_dir=data, today=today, settings=Settings.load(), price_rises=PRICE_RISES,
                       content_roots=[content, ROOT / "content"])
     assert checker.check_paths([path]) == []
-    # the site treats it as ended from tomorrow's build on (expires is the last day the deal was live)
+    # expires is the last day the deal was live, so today's build already shows it as ended
     page = load_content(content).posts[0]
-    assert page.expires == today and page.updated == today and page.is_expired(date(2026, 12, 11))
+    assert page.expires == date(2026, 12, 9) and page.updated == today and page.is_expired(today)
     # the log marks it, so the editor does not pick the same page again, and the post is not logged twice
     log = json.loads((data / "published.json").read_text())
     assert len(log) == 1 and log[0]["expired"] == "2026-12-10"
@@ -314,3 +314,12 @@ def test_summary_command_prints_markdown(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("AGENT_PAUSED", "true")
     assert main(["agent-summary", "--result", str(result)]) == 0
     assert "Paused" in capsys.readouterr().out
+
+
+def test_expiry_never_goes_before_published():
+    from datetime import date as _d
+    from snapinsight.agent.autopublish import expire_deal_post
+    post = ("---\ntitle: T\nslug: t\ndescription: d\ntype: price_alert\nevent: price_drop\n"
+            "published: 2026-12-10\nexpires: 2026-12-24\n---\nBody.\n")
+    new = expire_deal_post(post, _d(2026, 12, 10))
+    assert "expires: 2026-12-10\n" in new and "updated: 2026-12-10\n" in new

@@ -14,7 +14,7 @@ from __future__ import annotations
 import logging
 import os
 import re
-from datetime import date
+from datetime import date, timedelta
 from typing import Mapping
 
 from .config import AgentConfig
@@ -78,10 +78,12 @@ def _set_line(front: str, key: str, value: str) -> str:
 
 
 def expire_deal_post(text: str, today: date) -> str:
-    """Return the post's Markdown with `expires` set to today and `updated` set to today.
+    """Return the post's Markdown with `expires` set to yesterday and `updated` set to today.
 
-    Only those two front matter lines change; the body is untouched. The site then shows the
-    "This deal has ended" banner and drops the buy button (see templates/article.html).
+    The site treats a post as ended once `expires` is before the build date, so yesterday makes
+    the "This deal has ended" banner (and the dropped buy button, see templates/article.html)
+    appear in today's build. `expires` never goes before `published`, which the checker requires.
+    Only those two front matter lines change; the body is untouched.
     """
     m = _FRONT.match(text.lstrip("﻿"))
     if not m:
@@ -89,6 +91,9 @@ def expire_deal_post(text: str, today: date) -> str:
     head, front, tail, body = m.groups()
     if not re.search(r"^type:\s*price_alert\s*$", front, re.M):
         raise ExpiryError("only a price_alert can be expired")
-    day = today.isoformat()
-    front = _set_line(_set_line(front, "expires", day), "updated", day)
+    ended = today - timedelta(days=1)
+    pub = re.search(r"^published:\s*['\"]?(\d{4}-\d{2}-\d{2})", front, re.M)
+    if pub and date.fromisoformat(pub.group(1)) > ended:
+        ended = date.fromisoformat(pub.group(1))
+    front = _set_line(_set_line(front, "expires", ended.isoformat()), "updated", today.isoformat())
     return f"{head}{front}{tail}{body}"
