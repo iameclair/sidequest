@@ -21,20 +21,24 @@ from ..history.diff import PRICE_DROP, diff_snapshots
 from ..history.stats import item_stats
 from ..history.store import latest_before, load_history, load_snapshot
 from ..pricing.true_cost import load_price_rises
+from .autopublish import (DEAL_EXPIRY, ExpiryError, agent_paused, expire_deal_post, is_auto_publish_eligible,
+                          warn_about_ineligible_switches)
 from .config import AgentConfig
-from .editor import NEWS, REFRESH_PAGE, Job, choose_job
+from .editor import NEWS, NOTHING as NOTHING_ACTION, REFRESH_PAGE, Job, choose_job
 from .news import NewsItem, match_items
 from .writer import DraftError, ModelError, assemble, build_facts
 
 log = logging.getLogger("snapinsight")
 
 NOTHING, DRAFTED, BLOCKED, REFRESH = "nothing", "drafted", "blocked", "refresh"
+PAUSED, REFRESHED = "paused", "refreshed"  # paused: kill switch on. refreshed: a deal-expiry update was made.
+# `refresh` means the editor asked for a refresh that could not be done (see the reasons).
 MAX_ATTEMPTS = 2  # first draft plus one retry
 
 
 @dataclass
 class AgentResult:
-    status: str  # nothing | refresh | drafted | blocked
+    status: str  # nothing | paused | refresh | refreshed | drafted | blocked
     job: Job
     reasons: list[str] = field(default_factory=list)
     facts: dict | None = None
@@ -44,34 +48,55 @@ class AgentResult:
     markdown: str = ""
     path: str = ""  # where the draft was written (not in a dry run)
     attempts: int = 0
+    auto_publish: bool = False  # the PR may merge itself: eligible type, switched on, checker passed
 
     slug_date: str = ""
+
+    @property
+    def has_pr(self) -> bool:
+        return self.status in (DRAFTED, REFRESHED)
 
     @property
     def branch(self) -> str:
         if not self.slug:
             return ""
+        if self.status == REFRESHED:
+            return f"agent/{self.slug_date}-expire-{self.slug}"
         base = self.slug.removesuffix(f"-{self.slug_date}")  # alert slugs already end with the date
         return f"agent/{self.slug_date}-{base}"
 
     def pr_title(self) -> str:
+        if self.post_type == DEAL_EXPIRY:
+            return f"{DEAL_EXPIRY}: {self.title} has ended"
         return f"{self.post_type}: {self.title}"
 
+    def _publish_note(self) -> str:
+        if self.auto_publish:
+            return (f"Auto-publish is ON for `{self.post_type}`: the workflow merges this pull request itself now "
+                    f"that the checker has passed.")
+        return (f"Auto-publish is off for this post type, so nothing goes live until this pull request is merged.")
+
     def pr_body(self) -> str:
+        if self.post_type == DEAL_EXPIRY:
+            return (f"Deal-expiry update for `{self.slug}`.\n\n**Why now:** {self.job.reason}\n\n"
+                    f"Code (no AI) set `expires` and `updated` in the post's front matter to {self.slug_date}. The page "
+                    f"then shows the \"This deal has ended\" notice and drops the buy button. The body text is "
+                    f"unchanged, and the checker has passed.\n\n{self._publish_note()}\n")
         facts_json = json.dumps((self.facts or {}), indent=2, ensure_ascii=False)
         note = ("News posts always need a human decision: check the source link and that the take does not go "
                 "beyond it." if self.post_type == NEWS else
                 "Check each number in the draft against the facts below. The checker has already confirmed that "
                 "every price, allowance and contract length matches the stored snapshots.")
         return (f"Draft `{self.post_type}` written by the content agent.\n\n**Why now:** {self.job.reason}\n\n{note}\n\n"
-                f"Auto-publish is off for this post type, so nothing goes live until this pull request is merged.\n\n"
+                f"{self._publish_note()}\n\n"
                 f"<details><summary>Facts the writer was given</summary>\n\n```json\n{facts_json}\n```\n\n</details>\n")
 
     def to_dict(self) -> dict:
         return {"status": self.status, "reasons": self.reasons, "job": self.job.to_dict(), "slug": self.slug,
                 "branch": self.branch, "title": self.title, "post_type": self.post_type, "file": self.path,
-                "pr_title": self.pr_title() if self.status == DRAFTED else "",
-                "pr_body": self.pr_body() if self.status == DRAFTED else "", "attempts": self.attempts}
+                "pr_title": self.pr_title() if self.has_pr else "",
+                "pr_body": self.pr_body() if self.has_pr else "", "attempts": self.attempts,
+                "auto_publish": self.auto_publish}
 
 
 def _news_number_problems(body: str, item: NewsItem) -> list[str]:
@@ -96,10 +121,64 @@ def _gather(data_dir: Path, today: date, cfg: AgentConfig):
     return snap, events, week_events, stats
 
 
+def _expire_deal(job: Job, *, data_dir: Path, content_dir: Path, today: date, cfg: AgentConfig, published: list[dict],
+                 price_rises: Path, checker_settings: Settings | None, content_roots: list[Path] | None,
+                 dry_run: bool) -> AgentResult:
+    """Deal-expiry update: set the price alert's `expires` and `updated` to today. Code only, no AI."""
+    slug = job.page_slug or ""
+    result = AgentResult(REFRESH, job, slug=slug, slug_date=today.isoformat(), post_type=DEAL_EXPIRY)
+
+    def skip(reason: str) -> AgentResult:
+        result.reasons, result.slug = [f"{job.reason}: {slug} ({reason})"], ""
+        return result
+
+    path = content_dir / "posts" / f"{slug}.md"
+    if not path.is_file():
+        return skip("the post is not in content/posts yet, probably because its pull request is not merged")
+    original = path.read_text(encoding="utf-8")
+    try:
+        text = expire_deal_post(original, today)
+    except ExpiryError as exc:
+        return skip(str(exc))
+    content = load_content(content_dir)
+    current = next((p for p in content.posts if p.slug == slug), None)
+    if current is None:
+        return skip("the post could not be loaded")
+    if current.expires is not None and current.expires <= today:
+        return skip(f"it already ended on {current.expires.isoformat()}")
+
+    checker = Checker(data_dir=data_dir, today=today, settings=checker_settings or Settings.load(),
+                      price_rises=price_rises, content_roots=content_roots or [content_dir])
+    with tempfile.TemporaryDirectory(prefix="snapinsight-agent-") as tmp:
+        staged = Path(tmp) / "posts" / f"{slug}.md"
+        staged.parent.mkdir(parents=True)
+        staged.write_text(text, encoding="utf-8")
+        fails, _ = checker.check_file(staged, peers=[p for p in content.posts if p.slug != slug])
+    if fails:
+        result.status = BLOCKED
+        result.reasons = ["the checker blocked the expiry update; no pull request will be opened"] + \
+                         [f"{f.rule}: {f.reason}" for f in fails]
+        result.slug = ""
+        return result
+
+    result.status, result.title, result.markdown = REFRESHED, current.title, text
+    result.auto_publish = is_auto_publish_eligible(DEAL_EXPIRY, cfg)
+    if not dry_run:
+        path.write_text(text, encoding="utf-8")
+        result.path = str(path)
+        marked = [dict(e, expired=today.isoformat()) if e.get("slug") == slug else e for e in published]
+        (data_dir / "published.json").write_text(json.dumps(marked, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return result
+
+
 def run_agent(*, data_dir: Path, content_dir: Path, today: date, cfg: AgentConfig, writer,
               price_rises: Path, news_items: list[NewsItem] | None = None, dry_run: bool = True,
               checker_settings: Settings | None = None, content_roots: list[Path] | None = None) -> AgentResult:
     data_dir, content_dir = Path(data_dir), Path(content_dir)
+    if agent_paused():  # the kill switch: no editor, no model, no files
+        log.warning("AGENT_PAUSED is set: the agent does nothing")
+        return AgentResult(PAUSED, Job(NOTHING_ACTION, "paused by AGENT_PAUSED"), ["paused: AGENT_PAUSED is set to true"])
+    warn_about_ineligible_switches(cfg)
     snap, events, week_events, stats = _gather(data_dir, today, cfg)
     published = load_published(data_dir)
     used_links = {str(p.get("source_url")) for p in published if p.get("source_url")}
@@ -110,7 +189,9 @@ def run_agent(*, data_dir: Path, content_dir: Path, today: date, cfg: AgentConfi
     if job.action == "nothing":
         return AgentResult(NOTHING, job, [job.reason])
     if job.action == REFRESH_PAGE:
-        return AgentResult(REFRESH, job, [f"{job.reason}: {job.page_slug} (refreshing pages is not automated yet)"])
+        return _expire_deal(job, data_dir=data_dir, content_dir=content_dir, today=today, cfg=cfg, published=published,
+                            price_rises=price_rises, checker_settings=checker_settings, content_roots=content_roots,
+                            dry_run=dry_run)
 
     rises = load_price_rises(price_rises)
     content = load_content(content_dir) if content_dir.is_dir() else None
@@ -146,6 +227,7 @@ def run_agent(*, data_dir: Path, content_dir: Path, today: date, cfg: AgentConfi
             if not problems:
                 result.status, result.reasons = DRAFTED, []
                 result.slug, result.title, result.markdown = slug, draft.title, text
+                result.auto_publish = is_auto_publish_eligible(job.post_type, cfg)
                 break
             log.warning("Checker blocked attempt %d: %s", attempt, "; ".join(problems))
             failures = problems

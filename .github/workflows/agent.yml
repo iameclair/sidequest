@@ -2,7 +2,10 @@ name: Content agent
 
 # Runs after the daily site build (05:17 UTC), which saves today's price snapshot to main.
 # The agent decides whether anything is worth a post, drafts it, runs the content checker, and
-# opens a pull request for a person to review. It never publishes by itself.
+# opens a pull request for a person to review. It only merges its own pull request when
+# config/agent.yml switches auto_publish on for that post type (off by default) and the type is
+# one the code allows (price_alert and deal_expiry only; see snapinsight/agent/autopublish.py).
+# Kill switch: set the repository variable AGENT_PAUSED to true and the job does nothing.
 on:
   schedule:
     - cron: "41 6 * * *"   # every day at 06:41 UTC
@@ -10,7 +13,8 @@ on:
 
 permissions:
   contents: write         # push the agent/<date>-<slug> branch
-  pull-requests: write    # open the pull request
+  pull-requests: write    # open the pull request, and merge it when auto-publish applies
+  actions: write          # start the site build after an auto-merge (workflow_dispatch)
 
 concurrency:
   group: content-agent
@@ -22,11 +26,19 @@ jobs:
     env:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       GH_TOKEN: ${{ github.token }}
+      AGENT_PAUSED: ${{ vars.AGENT_PAUSED }}   # the kill switch; the CLI reads it too
     steps:
-      - name: Skip cleanly when there is no API key
+      - name: Skip cleanly when paused or when there is no API key
         id: gate
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then
+          if [ "${AGENT_PAUSED,,}" = "true" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Content agent"
+              echo "- **Paused.** The repository variable \`AGENT_PAUSED\` is \`true\`, so the agent did nothing: no drafts, no refreshes, no merges."
+              echo "- To restart it, delete the variable or set it to \`false\` (Settings, Secrets and variables, Actions, Variables)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          elif [ -z "$ANTHROPIC_API_KEY" ]; then
             echo "run=false" >> "$GITHUB_OUTPUT"
             echo "### Content agent skipped" >> "$GITHUB_STEP_SUMMARY"
             echo "The \`ANTHROPIC_API_KEY\` secret is not set, so the agent did nothing. Add it under Settings, Secrets and variables, Actions." >> "$GITHUB_STEP_SUMMARY"
@@ -53,13 +65,15 @@ jobs:
         run: |
           python -m snapinsight agent --result-out "$RUNNER_TEMP/agent-result.json" | tee "$RUNNER_TEMP/agent.log"
           echo "status=$(jq -r .status "$RUNNER_TEMP/agent-result.json")" >> "$GITHUB_OUTPUT"
+          echo "auto_publish=$(jq -r '.auto_publish // false' "$RUNNER_TEMP/agent-result.json")" >> "$GITHUB_OUTPUT"
 
       - name: Check all content, including the new draft
-        if: steps.agent.outputs.status == 'drafted'
+        if: steps.agent.outputs.status == 'drafted' || steps.agent.outputs.status == 'refreshed'
         run: python -m snapinsight check-content
 
-      - name: Commit the draft and open a pull request
-        if: steps.agent.outputs.status == 'drafted'
+      - name: Commit the change and open a pull request
+        id: pr
+        if: steps.agent.outputs.status == 'drafted' || steps.agent.outputs.status == 'refreshed'
         run: |
           result="$RUNNER_TEMP/agent-result.json"
           branch=$(jq -r .branch "$result")
@@ -71,26 +85,33 @@ jobs:
           git add content/posts data/published.json
           git commit -m "$title"
           git push --force origin "$branch"
-          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')" ]; then
+          number=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          if [ -n "$number" ]; then
             echo "A pull request for $branch is already open."
           else
             gh pr create --base main --head "$branch" --title "$title" --body-file "$RUNNER_TEMP/pr-body.md"
+            number=$(gh pr list --head "$branch" --state open --json number --jq '.[0].number')
+          fi
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      # Only when the agent says the PR is eligible: the post type is allowed by the code (price_alert
+      # or deal_expiry), config/agent.yml has it switched on, and the checker passed (the steps above
+      # only get here if it did). Merging with GITHUB_TOKEN does not start the site workflow, so it is
+      # started by hand afterwards.
+      - name: Merge the pull request (auto-publish)
+        id: merge
+        if: steps.pr.outputs.number != '' && fromJSON(steps.agent.outputs.auto_publish)
+        run: |
+          if gh api -X PUT "repos/$GITHUB_REPOSITORY/pulls/${{ steps.pr.outputs.number }}/merge" -f merge_method=squash; then
+            echo "outcome=merged" >> "$GITHUB_OUTPUT"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/site.yml/dispatches" -f ref=main
+          else
+            echo "outcome=failed" >> "$GITHUB_OUTPUT"
+            echo "::warning::Auto-merge failed; the pull request stays open for a person."
           fi
 
       - name: Job summary
         if: always() && steps.gate.outputs.run == 'true'
         run: |
-          result="$RUNNER_TEMP/agent-result.json"
-          {
-            echo "### Content agent"
-            if [ -f "$result" ]; then
-              echo "- Result: \`$(jq -r .status "$result")\`"
-              echo "- Editor: $(jq -r .job.reason "$result")"
-              jq -r '.reasons[]? | "- Note: " + .' "$result"
-              if [ "$(jq -r .status "$result")" = "drafted" ]; then
-                echo "- Pull request: $(jq -r .pr_title "$result") (branch \`$(jq -r .branch "$result")\`)"
-              fi
-            else
-              echo "- The agent did not finish. See the step log."
-            fi
-          } >> "$GITHUB_STEP_SUMMARY"
+          python -m snapinsight agent-summary --result "$RUNNER_TEMP/agent-result.json" \
+            --merge-outcome "${{ steps.merge.outputs.outcome }}" >> "$GITHUB_STEP_SUMMARY"
