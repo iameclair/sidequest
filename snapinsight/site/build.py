@@ -25,15 +25,17 @@ def _env() -> Environment:
     )
     env.filters["gbp"] = lambda v: f"£{v:,.2f}".replace(".00", "")
     env.filters["thousands"] = lambda v: f"{v:,}"
+    env.filters["shortdate"] = lambda v: datetime.fromisoformat(v).strftime("%-d %b") if v else ""
     env.filters["nicedate"] = lambda v: datetime.fromisoformat(v).strftime("%a %-d %b") if v else ""
     return env
 
 
 class SiteBuilder:
-    def __init__(self, out_dir: Path, settings: SiteSettings):
+    def __init__(self, out_dir: Path, settings: SiteSettings, badges: dict | None = None):
         self.out = out_dir
         self.settings = settings
         self.env = _env()
+        self.env.globals["badges"] = badges or {}  # deal id -> price-history stats
         self.urls: list[str] = []
         self.updated = datetime.now(timezone.utc)
 

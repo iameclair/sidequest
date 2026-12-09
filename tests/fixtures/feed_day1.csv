@@ -1,0 +1,14 @@
+aw_product_id,product_name,merchant_name,search_price,aw_deep_link,merchant_image_url,description,merchant_category
+1001,Pebble Mobile 30GB SIM Only 30 Day,Pebble Mobile,6.00,https://example.com/aff/1001,,30GB data with unlimited calls and texts. Rolling 30 day plan.,SIM Only
+1002,Pebble Mobile Unlimited Data SIM 12 Months,Pebble Mobile,15.00,https://example.com/aff/1002,,Unlimited 5G data for 12 months.,SIM Only
+1003,Bluebird 100GB SIM Only 24 Months,Bluebird,12.50,https://example.com/aff/1003,,100GB data. 24 month contract.,SIM Only
+1004,Bluebird 8GB SIM Only 30 Day,Bluebird,5.00,https://example.com/aff/1004,,8GB data rolling monthly.,SIM Only
+1005,Northwind Mobile 150GB SIM 12 Months,Northwind Mobile,14.00,https://example.com/aff/1005,,150GB 5G data on a 12 month plan.,SIM Only
+1006,Northwind Mobile Unlimited SIM 30 Day,Northwind Mobile,22.00,https://example.com/aff/1006,,Unlimited data with no contract.,SIM Only
+1007,Northwind Mobile Handset Bundle 256GB,Northwind Mobile,39.00,https://example.com/aff/1007,,Phone plus 50GB data,Handsets
+1008,Pebble Mobile 500MB Basic SIM 1 Month,Pebble Mobile,3.00,https://example.com/aff/1008,,500MB data for light users.,SIM Only
+2001,Spain Travel eSIM 5GB 7 days,Wanderly,6.50,https://example.com/aff/2001,,Data-only eSIM for Spain.,Travel eSIM
+2002,Spain Travel eSIM 20GB 30 days,Wanderly,15.00,https://example.com/aff/2002,,Data-only eSIM for Spain.,Travel eSIM
+2003,USA Travel eSIM 10GB 15 days,Wanderly,13.00,https://example.com/aff/2003,,Data-only eSIM for the USA.,Travel eSIM
+2004,USA Travel eSIM Unlimited 10 days,Wanderly,24.00,https://example.com/aff/2004,,Unlimited data for the USA.,Travel eSIM
+2005,Turkey Travel eSIM 3GB 7 days,Wanderly,5.00,https://example.com/aff/2005,,Data-only eSIM for Turkey.,Travel eSIM

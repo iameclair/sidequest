@@ -189,3 +189,6 @@ h1 .line { display: inline-block; }
 .figure-list li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
 .figure-list .figure { font-size: 2rem; margin: 0; }
 .soon-tag { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+
+/* Price history notes in the deal tables */
+.price-low { font-size: 0.8125rem; font-weight: 600; color: var(--accent, #0f7b6c); }

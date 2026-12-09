@@ -7,7 +7,10 @@
       <td>{{ d.network }}</td>
       <td>{{ d.data_label }}</td>
       <td>{{ d.contract_label }}</td>
-      <td class="num"><strong>{{ d.price | gbp }}</strong>{% if d.upfront %}<br><span class="muted">+{{ d.upfront | gbp }} upfront</span>{% endif %}</td>
+      <td class="num"><strong>{{ d.price | gbp }}</strong>{% if d.upfront %}<br><span class="muted">+{{ d.upfront | gbp }} upfront</span>{% endif %}
+        {% set b = badges.get(d.id) %}
+        {% if b and b.lowest_in_90_days %}<br><span class="price-low">Lowest in 90 days</span>{% endif %}
+        {% if b and b.was_price %}<br><span class="muted">Was {{ b.was_price | gbp }} on {{ b.was_date | shortdate }}</span>{% endif %}</td>
       <td><a class="btn btn-small" href="{{ d.url }}" rel="sponsored nofollow noopener" target="_blank">See deal</a></td>
     </tr>
     {% endfor %}
