@@ -1,4 +1,4 @@
 {# A provider's official logo (from its Awin creative section) at one fixed size, or its name if
    there's no logo yet. Every provider gets the same treatment: no brand colours on cards. #}
-{% macro card_title(name) %}{% set logo = partner_logo(name) %}<h3 class="partner-name">{% if logo %}<img class="partner-logo" src="/{{ logo }}" alt="{{ name }}" height="32" loading="lazy">{% else %}{{ name }}{% endif %}</h3>{% endmacro %}
+{% macro card_title(name) %}{% set logo = partner_logo(name) %}{% set colour = partner_colour(name) %}<h3 class="partner-name"{% if colour and not logo %} style="color: {{ colour }}"{% endif %}>{% if logo %}<img class="partner-logo" src="/{{ logo }}" alt="{{ name }}" height="32" loading="lazy">{% else %}{{ name }}{% endif %}</h3>{% endmacro %}
 {% macro row_name(name) %}{% set logo = partner_logo(name) %}{% if logo %}<img class="partner-logo partner-logo--row" src="/{{ logo }}" alt="" height="16" loading="lazy"> {% endif %}{{ name }}{% endmacro %}

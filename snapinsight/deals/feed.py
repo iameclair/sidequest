@@ -67,6 +67,16 @@ class FeedConfig:
         return {str(e["name"]).strip().lower(): str(e["logo"]).strip()
                 for e in entries if e.get("name") and e.get("logo")}
 
+    def partner_name_colours(self) -> dict:
+        """Lowercase provider name -> text colour for its name, used only when it has no logo."""
+        entries = [*self.sim_providers, *self.broadband_providers, *(self.travel_esim.get("providers") or [])]
+        out = {}
+        for e in entries:
+            colour = str(e.get("name_colour") or "").strip()
+            if e.get("name") and re.fullmatch(r"#[0-9a-fA-F]{6}", colour):
+                out[str(e["name"]).strip().lower()] = colour
+        return out
+
     def esim_config(self):
         from .esim import EsimConfig  # local import: esim.py imports this module
         return EsimConfig.from_raw(self.travel_esim)

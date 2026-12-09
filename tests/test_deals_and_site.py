@@ -98,7 +98,7 @@ def test_partner_logo_shown_when_set_and_name_otherwise(tmp_path):
     assert (out / "static" / "brand" / "partners" / "chattr.png").exists()
     # Fastr has no logo yet: its card shows the name as plain text.
     bb = (out / "broadband" / "index.html").read_text()
-    assert '<h3 class="partner-name">Fastr</h3>' in bb
+    assert '<h3 class="partner-name" style="color: #0099bf">Fastr</h3>' in bb
     # Every logo path in the config points at a real file.
     root = Path(__file__).resolve().parent.parent
     for path in CFG.partner_logos().values():

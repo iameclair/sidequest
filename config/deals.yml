@@ -61,6 +61,7 @@ network_pages: true
 # on its own Awin programme page, or leave the list empty. Never put prices here.
 # Optional `logo:` on any provider below = path to its official logo (from its Awin creative section),
 # saved under static/brand/partners/. Without one, the card shows the provider's name.
+# Optional `name_colour:` ("#rrggbb") colours that name when there's no logo.
 sim_providers:
   - name: Lyca Mobile
     url: https://www.awin1.com/cread.php?awinmid=128157&awinaffid=3176487
@@ -83,6 +84,7 @@ sim_providers:
 broadband_providers:
   - name: Fastr
     url: https://www.awin1.com/cread.php?awinmid=131511&awinaffid=3176487
+    name_colour: "#0099bf"   # Fastr's logo blue (#00a8d2), a shade deeper so the name is readable on white
     points: []
 
 travel_esim:
