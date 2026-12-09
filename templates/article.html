@@ -4,6 +4,9 @@
 {% block head %}<script type="application/ld+json">{{ json_ld | safe }}</script>{% endblock %}
 {% block content %}
 <article class="article">
+  {% if page.draft %}
+  <p class="draft-banner" role="status"><strong>Draft preview.</strong> This page is not published. It only appears when the site is built with <code>--include-drafts</code> on a local machine.</p>
+  {% endif %}
   <header class="article-head">
     <p class="crumbs">{% if page.kind == "guide" %}<a href="/guides/">Guides</a>{% else %}<a href="/news/">News and price alerts</a>{% endif %} ›</p>
     <p class="eyebrow">{{ page.type_label }}</p>

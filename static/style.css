@@ -230,3 +230,8 @@ td.total-cell { white-space: normal; min-width: 150px; font-size: 0.9375rem; }
 .entry-list p { margin: 0 0 6px; }
 .entry-list .eyebrow { margin-bottom: 4px; }
 .prose table.deals td:first-child { min-width: 11rem; }
+
+/* Draft preview banner (only seen with build-site --include-drafts) and provider facts */
+.draft-banner { background: #fff6dc; border: 1px solid #c9a227; color: #5c4a00; padding: 12px 16px; border-radius: 6px; margin: 0 0 24px; }
+.provider-fact.not-confirmed { color: var(--muted, #5b6470); font-style: italic; }
+.provider-fact .fact-source { white-space: nowrap; }

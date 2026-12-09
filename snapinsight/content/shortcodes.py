@@ -3,6 +3,7 @@
     {{ deal_table(network="Lebara", limit=5) }}
     {{ cheapest(network="Lyca Mobile") }}
     {{ esim_table(destination="Spain") }}
+    {{ provider_fact(provider="Lebara Mobile", field="network") }}
 
 They are swapped for placeholder tokens before Markdown runs, then replaced
 with the rendered tables afterwards, so Markdown never mangles table HTML.
@@ -12,16 +13,20 @@ from __future__ import annotations
 
 import ast
 import re
+from datetime import date, datetime, timezone
 
-from markupsafe import Markup
+from markupsafe import Markup, escape
 
 from ..deals.esim import TravelEsim
 from ..deals.feed import Deal
 from .loader import ContentError
+from .providers import FIELDS, Provider, confirmed_fact
 
 _CALL_RE = re.compile(r"\{\{\s*([A-Za-z_]\w*)\s*\((.*?)\)\s*\}\}", re.S)
 _ALLOWED = {"deal_table": {"network", "limit"}, "cheapest": {"network"},
-            "esim_table": {"destination", "limit"}}
+            "esim_table": {"destination", "limit"}, "provider_fact": {"provider", "field"}}
+NOT_CONFIRMED_HTML = ('<span class="provider-fact not-confirmed">Not confirmed yet \u2014 see '
+                      '<a href="/how-we-check-prices/">how we check facts</a></span>')
 NO_DEALS = "No live deals to show right now. Check back soon, as we refresh prices every day."
 
 
@@ -36,6 +41,13 @@ def _parse_args(name: str, raw: str, source: str) -> dict:
     extra = set(kwargs) - _ALLOWED[name]
     if extra:
         raise ContentError(f"{source}: {name}() has no argument {', '.join(sorted(extra))}")
+    if name == "provider_fact":
+        for key in ("provider", "field"):
+            if not (isinstance(kwargs.get(key), str) and kwargs[key].strip()):
+                raise ContentError(f'{source}: provider_fact() needs {key}="..."')
+        if kwargs["field"] not in FIELDS:
+            raise ContentError(f"{source}: provider_fact() field must be one of {', '.join(FIELDS)}, "
+                               f"got {kwargs['field']!r}")
     if "limit" in kwargs and not (isinstance(kwargs["limit"], int) and kwargs["limit"] > 0):
         raise ContentError(f"{source}: limit must be a whole number above zero")
     return kwargs
@@ -44,10 +56,13 @@ def _parse_args(name: str, raw: str, source: str) -> dict:
 class ShortcodeRenderer:
     """Renders shortcodes with the site's own table partials from one day's feed."""
 
-    def __init__(self, env, deals: list[Deal] | None, esims: list[TravelEsim] | None):
+    def __init__(self, env, deals: list[Deal] | None, esims: list[TravelEsim] | None,
+                 providers: dict[str, Provider] | None = None, today: date | None = None):
         self.env = env
         self.deals = deals or []
         self.esims = esims or []
+        self.providers = providers or {}
+        self.today = today or datetime.now(timezone.utc).date()
 
     # -- public ---------------------------------------------------------
     def expand(self, text: str, source: str, *, no_links: bool = False) -> tuple[str, dict[str, str]]:
@@ -109,3 +124,12 @@ class ShortcodeRenderer:
             return self._empty()
         return self._render("_esim_table.html", esims=esims, show_destination=not destination,
                             no_links=no_links)
+
+    def provider_fact(self, *, provider: str, field: str, no_links: bool = False) -> str:
+        """A provider fact with a small source link, or a plain "not confirmed" note. Never fails."""
+        fact = confirmed_fact(self.providers, provider, field, self.today)
+        if fact is None:
+            return NOT_CONFIRMED_HTML
+        return (f'<span class="provider-fact">{escape(fact.value)} <small class="fact-source">'
+                f'(<a href="{escape(fact.source_url)}" rel="noopener">Source, checked '
+                f'{fact.checked_on.strftime("%-d %B %Y")}</a>)</small></span>')

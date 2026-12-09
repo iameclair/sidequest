@@ -1,0 +1,82 @@
+# Facts about each provider that are not prices: which mobile network it uses, its EU roaming
+# rules, call rates, credit checks and eSIM support. A human fills this file in from each
+# provider's OWN published terms (or Ofcom). Nothing here is guessed: a fact with no value, or
+# one last checked more than 120 days ago, is shown on the site as
+# "Not confirmed yet" and never as a claim. Prices do NOT go here, they come from the feed.
+#
+# Each entry under `providers` has a `name` (exactly as it appears in the feed's merchant or
+# network column, capitals do not matter) and a `facts` block. Each fact has three parts:
+#   value        A short plain-English sentence or phrase, written the way a visitor would read
+#                it. Explain jargon in the same sentence. For `esim_supported` and
+#                `credit_check` use a short sentence such as "Yes" or "No credit check needed".
+#   source_url   The page on the provider's own site (or ofcom.org.uk) that says it.
+#   checked_on   The day you read that page, written YYYY-MM-DD. After 120 days it counts as
+#                not confirmed, so re-read the page and update the date.
+#
+# The facts the site knows about:
+#   network              The mobile network whose masts the provider uses to carry your calls.
+#   eu_roaming           Plain-English summary of using the SIM in EU countries.
+#   international_calls  Plain-English summary of calling other countries from the UK.
+#   credit_check         Whether signing up to a plan needs a credit check.
+#   esim_supported       Whether you can get the plan as an eSIM (a SIM built into the phone).
+#
+# Shape of a filled-in entry (made-up values, shown only as a shape and NOT loaded because it
+# is commented out):
+#
+#   - name: Example Mobile
+#     facts:
+#       network:
+#         value: Example Network
+#         source_url: https://example.com/network
+#         checked_on: 2026-01-01
+#
+# Placeholders for the approved partners. Fill in, remove the leading "# ", and delete the
+# `providers: []` line at the bottom. docs/providers-research.md has notes to verify first.
+#
+#   - name: Lyca Mobile
+#     facts:
+#       network:
+#         value:
+#         source_url:
+#         checked_on:
+#       eu_roaming:
+#         value:
+#         source_url:
+#         checked_on:
+#       international_calls:
+#         value:
+#         source_url:
+#         checked_on:
+#       credit_check:
+#         value:
+#         source_url:
+#         checked_on:
+#       esim_supported:
+#         value:
+#         source_url:
+#         checked_on:
+#
+#   - name: Lebara Mobile
+#     facts:
+#       network:
+#         value:
+#         source_url:
+#         checked_on:
+#       eu_roaming:
+#         value:
+#         source_url:
+#         checked_on:
+#       international_calls:
+#         value:
+#         source_url:
+#         checked_on:
+#       credit_check:
+#         value:
+#         source_url:
+#         checked_on:
+#       esim_supported:
+#         value:
+#         source_url:
+#         checked_on:
+
+providers: []

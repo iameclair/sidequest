@@ -46,8 +46,9 @@ DEAL_CTA_RE = re.compile(r'<p class="deal-cta">.*?</p>\s*', re.S)
 
 class SiteBuilder:
     def __init__(self, out_dir: Path, settings: SiteSettings, badges: dict | None = None,
-                 costs: dict | None = None):
+                 costs: dict | None = None, providers: dict | None = None):
         self.out = out_dir
+        self.providers = providers or {}  # lowercase provider name -> Provider (config/providers.yml)
         self.settings = settings
         self.env = _env()
         self.env.globals["badges"] = badges or {}  # deal id -> price-history stats
@@ -55,7 +56,8 @@ class SiteBuilder:
         self.urls: list[tuple[str, str | None]] = []  # (absolute url, lastmod or None)
         self.updated = datetime.now(timezone.utc)
 
-    def _render(self, template: str, path: str, lastmod: str | None | bool = True, **ctx) -> None:
+    def _render(self, template: str, path: str, lastmod: str | None | bool = True, sitemap: bool = True,
+                **ctx) -> None:
         """`path` is the URL path, e.g. 'deals/' -> deals/index.html.
 
         `lastmod` goes in the sitemap: True means the build date (right for pages
@@ -67,7 +69,7 @@ class SiteBuilder:
             site=self.settings, updated=self.updated, canonical=f"{self.settings.base_url}/{path}", **ctx
         )
         target.write_text(html, encoding="utf-8")
-        if target.name == "index.html":
+        if target.name == "index.html" and sitemap:
             if lastmod is True:
                 lastmod = self.updated.date().isoformat()
             self.urls.append((f"{self.settings.base_url}/{path}", lastmod or None))
@@ -158,21 +160,28 @@ class SiteBuilder:
         return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
     def _content_pages(self, content: ContentSet, deals, esims, targets: dict[str, str]) -> None:
-        renderer = ShortcodeRenderer(self.env, deals, esims)
         today = self.updated.date()
+        renderer = ShortcodeRenderer(self.env, deals, esims, self.providers, today)
         for page in content.pages:
             expired = page.is_expired(today)
             related = [{"url": u, "title": targets[u]} for u in self.related_paths(page) if u in targets]
-            self._render("article.html", page.path, lastmod=page.updated.isoformat(), page=page,
+            # A draft only gets built for local preview (--include-drafts): keep it out of the sitemap.
+            self._render("article.html", page.path, lastmod=page.updated.isoformat(),
+                         sitemap=not page.draft, page=page,
                          body_html=self._article_html(page, renderer, expired), expired=expired,
                          related=related, json_ld=self._json_ld(page))
-        if content.guides:
-            self._render("guides_index.html", "guides/", lastmod=max(g.updated for g in content.guides).isoformat(),
+        live_guides = [g for g in content.guides if not g.draft]
+        live_posts = [p for p in content.posts if not p.draft]
+        if content.guides:  # in a preview with only drafts, the index itself stays out of the sitemap
+            self._render("guides_index.html", "guides/", sitemap=bool(live_guides),
+                         lastmod=max((g.updated for g in live_guides), default=today).isoformat(),
                          guides=content.guides)
         if content.posts:
-            self._render("news_index.html", "news/", lastmod=max(p.updated for p in content.posts).isoformat(),
+            self._render("news_index.html", "news/", sitemap=bool(live_posts),
+                         lastmod=max((p.updated for p in live_posts), default=today).isoformat(),
                          posts=content.posts, today=today)
-            self._write_feed(content.posts)
+            if live_posts:
+                self._write_feed(live_posts)
 
     def _write_feed(self, posts: list[Page]) -> None:
         base = self.settings.base_url
