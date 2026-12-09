@@ -48,6 +48,18 @@ Until `DEALS_FEED_URL` is set, `/deals/` and `/travel-esim/` show plain buying g
 3. Add or edit comparison pages in `config/deals.yml`, `pages`. Each one becomes a page.
 4. Travel eSIM advertisers (for example Simbye) come through the same feed. List them under `travel_esim.merchants` in `config/deals.yml` and they are kept out of the SIM-only tables and shown at `/travel-esim/`, one page per destination.
 
+### 3. The content agent (optional, off until you add a key)
+The agent (`.github/workflows/agent.yml`, daily at 06:41 UTC, after the site build saves the day's prices) looks at what changed and, only when something is worth saying, drafts a post and opens a pull request for you to read. It never publishes on its own: `auto_publish` is false for every post type in `config/agent.yml`.
+
+1. Add the repository secret `ANTHROPIC_API_KEY` (Settings, Secrets and variables, Actions). Without it the agent job finishes successfully and says it skipped.
+2. Settings, Actions, General, Workflow permissions: tick **Allow GitHub Actions to create and approve pull requests**. Without it the job cannot open the pull request.
+3. Pull requests opened with the built-in `GITHUB_TOKEN` do **not** start other workflows, so the Tests workflow will not run on them. That is why the agent job runs `check-content` itself before it pushes. Close and reopen the pull request if you want the Tests workflow to run as well.
+4. Check `model` in `config/agent.yml` against Anthropic's model list, and add news feeds under `news_feeds` (none are set; see the comment in the file).
+
+What it does, in order: the editor (plain rules in `snapinsight/agent/editor.py`, no AI) picks at most one job a day; the writer sends a small facts file (never links) to the model and builds the Markdown itself; the content checker blocks any draft whose numbers, links or claims do not match the stored data; a blocked draft is retried once, then dropped with the reason in the job summary. Limits: 1 post a day, 4 a week, 2 model calls per run, no repeat for the same deal within 14 days.
+
+Try it locally with no key and no network: `python -m snapinsight agent --dry-run --sample`.
+
 ## Things to keep right
 - **Affiliate links** carry `rel="sponsored"`, and every page with one shows the disclosure note (`templates/_disclosure.html`).
 - **No invented facts.** Prices, allowances and contract lengths come from the feed. Where something cannot be confirmed, the page says so.
@@ -58,6 +70,7 @@ Until `DEALS_FEED_URL` is set, `/deals/` and `/travel-esim/` show plain buying g
 snapinsight/
   deals/feed.py     feed download (CSV/gzip/zip), parsing, filters
   deals/esim.py     travel eSIM parsing, grouped by destination
+  agent/            editor rules, news watcher, writer (model + fake), pipeline
   site/build.py     renders templates/ into _site/ plus sitemap, robots.txt, CNAME
 content/            guides/ and posts/ (Markdown with front matter; prices only by shortcode)
 snapinsight/content/ loader and shortcodes for guides and posts
