@@ -3,9 +3,9 @@
 Derived from `static/style.css` and `templates/base.html`. If this file and your taste disagree, this file wins. Change the CSS and this file together.
 
 ## Type
-- Display and every price or figure: **Space Grotesk** 500/700 (Google Fonts `<link>` in `base.html`), fallback system sans. Tight leading (1.08-1.2), letter-spacing -0.02 to -0.04em.
+- Display (all h1/h2/h3) and every price or figure: **Space Grotesk** 500/700 (Google Fonts `<link>` in `base.html`), fallback the same system sans stack as the body. Headings are weight 700. Tight leading (1.06-1.25), letter-spacing -0.015 to -0.04em.
 - Body: `-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`, 16px, line-height 1.6.
-- Scale (px): 12-13 (table headers, badges, notes) / 14 / 16 / 20 / 28 / 44. Prices in tables 22 (32 on phone cards). Always `font-variant-numeric: tabular-nums` on numbers.
+- Scale (px): 12-13 (table headers, badges, notes) / 14 / 16 / 20 / 22 (h3) / 32 (h2) / 50 (h1). On phones (600px and below) h1 is 32, h2 28, h3 20. Article h2 26, list-entry h2 22. Prices in tables 22 (32 on phone cards). Always `font-variant-numeric: tabular-nums` on numbers.
 
 ## Colour (CSS variables in `:root`)
 | Role | Hex |
@@ -15,11 +15,25 @@ Derived from `static/style.css` and `templates/base.html`. If this file and your
 | Table header band | `#f1f1ec` |
 | Ink / navy trust colour | `#14213d` (secondary ink `#33415c`) |
 | Muted text | `#5c677d` (5.6:1 on white; use only at 13px and up) |
-| Teal action colour (buttons, links, focus) | `#0f7b6c`, hover `#0b5f54`, tint `#d5ebe7` |
+| Teal action colour (buttons, links, focus) | `#0f7b6c` (5.2:1 on white), hover `#0b5f54` (7.6:1), pressed `#094b43`, tint `#d5ebe7` |
+| On the navy band: headings / lead / small print | `#ffffff` (16.0:1) / `#dfe5ee` (12.6:1) / `#b9c1cf` (8.8:1) |
+| On the navy band: links, eyebrow, focus ring | `#a8dccf` teal tint (10.5:1 on navy). Plain teal is only 3.1:1 on navy, so never use it there. |
 | Rules | `#dfe2e6`, stronger `#c4c9d1` |
 | **Data badge (the only badge colour)** | background `#7a4300`, text `#ffffff` (8.0:1) |
 
-Teal means "you can act here". Navy is for text and structure. The amber-brown badge colour is used for data badges only, never for buttons, links or decoration.
+Teal means "you can act here". Navy is for text and structure.
+
+## Navy headline band
+- Every page's headline (h1 plus lead, crumbs, eyebrow, byline) sits on a full-width band of brand navy `#14213d`, directly under the white header. It is one shared CSS rule on `.hero` (most pages), `.intro` (home) and `.article-head` (guides and news). New page types get the band by using one of those classes; no per-page styles.
+- Full-bleed via `border-image` outset (no sideways scroll, no seam). Padding 40px top and bottom on phones, 56/48px from 720px.
+- No buttons, partner logos or data badges go inside the band. Partner logos stay the most colourful thing on any page; no partner brand colour is used anywhere in the UI.
+- Home: the "Compared today" figure panel sits in the band with a white top rule and white figures.
+
+## Links and buttons
+- Body links: teal, always underlined (1px, 2px on hover), hover `#0b5f54`. Footer links `#0b5f54`, hover ink.
+- Primary button (`.btn`): solid teal, white text, hover `#0b5f54`, pressed `#094b43`, 3px teal focus ring with 3px offset.
+- Secondary button (`.btn-quiet`): white with a 2px teal border and `#0b5f54` text; fills solid teal on hover.
+- Chips: grey border at rest, teal border and text on hover. The amber-brown badge colour is used for data badges only, never for buttons, links or decoration.
 
 ## Space, borders, radius
 - Spacing on a 4/8px scale: 4, 8, 12, 16, 24, 32, 48, 56.
