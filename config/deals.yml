@@ -88,6 +88,7 @@ broadband_providers:
     points: []
   - name: GoFibre
     url: https://www.awin1.com/cread.php?awinmid=112018&awinaffid=3176487
+    logo: static/brand/partners/gofibre.png   # official logo (dark version) from GoFibre's own site
     points: []
 
 travel_esim:
@@ -105,6 +106,7 @@ travel_esim:
         - Instant delivery by email and in the Simbye app
     - name: WorldSIM
       url: https://www.awin1.com/cread.php?awinmid=104675&awinaffid=3176487
+      name_colour: "#1a9e5c"   # WorldSIM's logo green (#30d67f), deepened so the name is readable on white
       points:
         - Two travel eSIMs to choose from, eSIM Connect and eSIM Pro
   keywords: ["travel esim"]    # or any product whose name contains one of these
