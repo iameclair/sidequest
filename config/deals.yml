@@ -86,9 +86,12 @@ broadband_providers:
     url: https://www.awin1.com/cread.php?awinmid=131511&awinaffid=3176487
     name_colour: "#0099bf"   # Fastr's logo blue (#00a8d2), a shade deeper so the name is readable on white
     points: []
+  - name: GoFibre
+    url: https://www.awin1.com/cread.php?awinmid=112018&awinaffid=3176487
+    points: []
 
 travel_esim:
-  merchants: ["Simbye"]        # every product from these advertisers is a travel eSIM
+  merchants: ["Simbye", "WorldSIM"]        # every product from these advertisers is a travel eSIM
   # Providers shown on the travel eSIM guide while there's no feed yet.
   # url = your Awin tracking link; points = facts from the provider's own programme page.
   providers:
@@ -100,6 +103,10 @@ travel_esim:
         - Unlimited-data plans in many destinations
         - Some plans include a phone number for calls and texts
         - Instant delivery by email and in the Simbye app
+    - name: WorldSIM
+      url: https://www.awin1.com/cread.php?awinmid=104675&awinaffid=3176487
+      points:
+        - Two travel eSIMs to choose from, eSIM Connect and eSIM Pro
   keywords: ["travel esim"]    # or any product whose name contains one of these
   columns:                     # leave blank to read them from the product name
     destination: ""            # e.g. custom_1 if the feed has a country column

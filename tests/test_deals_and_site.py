@@ -103,3 +103,16 @@ def test_partner_logo_shown_when_set_and_name_otherwise(tmp_path):
     root = Path(__file__).resolve().parent.parent
     for path in CFG.partner_logos().values():
         assert (root / path).is_file(), path
+
+
+def test_worldsim_and_gofibre_cards(tmp_path):
+    from snapinsight.config import SiteSettings
+    from snapinsight.site.build import SiteBuilder
+    s = SiteSettings("snapinsight.co.uk", "https://snapinsight.co.uk", "hello@snapinsight.co.uk")
+    out = SiteBuilder(tmp_path / "site", s).build(deals=None, feed_cfg=CFG)
+    bb = (out / "broadband" / "index.html").read_text()
+    assert "awinmid=112018&amp;awinaffid=3176487" in bb or "awinmid=112018&awinaffid=3176487" in bb
+    assert '<h3 class="partner-name">GoFibre</h3>' in bb
+    esim = (out / "travel-esim" / "index.html").read_text()
+    assert "awinmid=104675" in esim and "WorldSIM" in esim
+    assert "WorldSIM" in CFG.travel_esim["merchants"]
