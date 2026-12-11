@@ -114,5 +114,6 @@ def test_worldsim_and_gofibre_cards(tmp_path):
     assert "awinmid=112018&amp;awinaffid=3176487" in bb or "awinmid=112018&awinaffid=3176487" in bb
     assert '<h3 class="partner-name">GoFibre</h3>' in bb
     esim = (out / "travel-esim" / "index.html").read_text()
-    assert "awinmid=104675" in esim and "WorldSIM" in esim
+    assert "awinmid=104675" in esim
+    assert '<h3 class="partner-name" style="color: #1a9e5c">WorldSIM</h3>' in esim
     assert "WorldSIM" in CFG.travel_esim["merchants"]
